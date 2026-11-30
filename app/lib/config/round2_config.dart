@@ -1,3 +1,7 @@
+import 'package:flutter/foundation.dart';
+
+import 'demo_api_key.dart';
+
 class Round2Config {
   const Round2Config._();
 
@@ -6,9 +10,9 @@ class Round2Config {
 
   static const configuredApiBaseUrl = String.fromEnvironment('API_BASE_URL');
 
-  /// Sent as X-API-Key on every call. Pass at build/run time, never commit it:
-  ///   --dart-define=API_KEY=$(cat ../.secrets/api_keys)
-  static const apiKey = String.fromEnvironment('API_KEY');
+  /// Sent as X-API-Key on every call. Default: the committed demo key (demo_api_key.dart),
+  /// so the app runs anywhere with no setup. Override: --dart-define=API_KEY=...
+  static const apiKey = String.fromEnvironment('API_KEY', defaultValue: demoApiKey);
 
   static const messageDemoImageUrl = String.fromEnvironment('MESSAGE_DEMO_IMAGE_URL');
   static const dialerDemoImageUrl = String.fromEnvironment('DIALER_DEMO_IMAGE_URL');
@@ -22,6 +26,11 @@ class Round2Config {
   /// Turn off with --dart-define=HANDS_FREE=false.
   static const handsFree = bool.fromEnvironment('HANDS_FREE', defaultValue: true);
 
-  static String apiBaseUrl() =>
-      configuredApiBaseUrl.isNotEmpty ? configuredApiBaseUrl : hostedApiBaseUrl;
+  /// API_BASE_URL=/api (the Docker web build, served by the backend itself) means "this
+  /// server": on the web it is resolved against the page's address (http://localhost:8000/api).
+  static String apiBaseUrl() {
+    final url = configuredApiBaseUrl.isNotEmpty ? configuredApiBaseUrl : hostedApiBaseUrl;
+    if (kIsWeb && url.startsWith('/')) return Uri.base.resolve(url).toString();
+    return url;
+  }
 }

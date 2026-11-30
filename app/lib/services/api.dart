@@ -146,7 +146,7 @@ class HttpSaathiApi implements SaathiApi {
         )) {
     if (adapter != null) _dio.httpClientAdapter = adapter;
     if (apiKey.isEmpty) {
-      debugPrint('Saathi API: no API_KEY given (--dart-define=API_KEY=...); the hosted server will answer 401.');
+      debugPrint('Saathi API: empty API key (--dart-define=API_KEY=); the hosted server will answer 401.');
     }
   }
 

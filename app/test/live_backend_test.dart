@@ -1,7 +1,7 @@
 // END-TO-END against the HOSTED backend: demo data saved in the app's local store ->
 // the app's own contact matcher -> real HTTP calls -> real answers.
 //
-//   flutter test test/live_backend_test.dart --dart-define=API_KEY=$(cat ../.secrets/api_keys)
+//   flutter test test/live_backend_test.dart --dart-define=API_KEY=<key in lib/config/demo_api_key.dart>
 //   (optional) --dart-define=API_BASE_URL=https://.../api   (default: the hosted Cloud Run URL)
 //
 // Without API_KEY every test here is SKIPPED, so a plain `flutter test` never needs internet.
