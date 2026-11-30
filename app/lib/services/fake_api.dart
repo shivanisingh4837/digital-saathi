@@ -6,6 +6,7 @@ class FakeSaathiApi implements SaathiApi {
   Future<IntentResult> understand(
     String text, {
     LocalContact? matchedContact,
+    String? contactPhrase,
     required String language,
     required String platform,
   }) async {

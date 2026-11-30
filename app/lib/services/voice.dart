@@ -23,8 +23,13 @@ class VoiceService {
 
   bool _sttTried = false;
   bool _sttReady = false;
-  VoidCallback? _onSttEnded;
+  /// Callbacks of the CURRENT listening session (the recogniser's handlers are set once).
+  void Function(String status)? _onSttStatus;
+  VoidCallback? _onSttError;
   Completer<void>? _speaking;
+  /// When the last listening session ended: the browser needs a short gap before the next one,
+  /// otherwise the new session can end at once with no text.
+  DateTime? _lastSessionEnd;
 
   Future<void> init() async {
     try {
@@ -79,10 +84,8 @@ class VoiceService {
       _sttTried = true;
       try {
         _sttReady = await _stt.initialize(
-          onError: (_) => _onSttEnded?.call(),
-          onStatus: (status) {
-            if (status == 'done' || status == 'notListening') _onSttEnded?.call();
-          },
+          onError: (_) => _onSttError?.call(),
+          onStatus: (status) => _onSttStatus?.call(status),
         );
       } catch (_) {
         _sttReady = false;
@@ -92,14 +95,34 @@ class VoiceService {
 
     var last = '';
     var finished = false;
+    var started = false;
+    Timer? safety;
     void finish() {
       if (finished) return;
       finished = true;
-      _onSttEnded = null;
+      _lastSessionEnd = DateTime.now();
+      safety?.cancel();
+      _onSttStatus = null;
+      _onSttError = null;
       onFinal(last);
     }
 
-    _onSttEnded = finish;
+    // A late "done" from the PREVIOUS session must not end this one: only accept
+    // done/notListening after this session reported "listening".
+    _onSttStatus = (status) {
+      if (status == 'listening') {
+        started = true;
+      } else if ((status == 'done' || status == 'notListening') && started) {
+        finish();
+      }
+    };
+    final since = _lastSessionEnd == null ? null : DateTime.now().difference(_lastSessionEnd!);
+    if (since != null && since < const Duration(milliseconds: 700)) {
+      await Future<void>.delayed(const Duration(milliseconds: 700) - since);
+    }
+    _onSttError = finish;
+    // Never hang if the recogniser never reports "listening".
+    safety = Timer(const Duration(seconds: 25), finish);
     await _stt.listen(
       onResult: (SpeechRecognitionResult r) {
         if (finished) return;
@@ -118,7 +141,10 @@ class VoiceService {
     );
     return _RealListen(() {
       finished = true;
-      _onSttEnded = null;
+      _lastSessionEnd = DateTime.now();
+      safety?.cancel();
+      _onSttStatus = null;
+      _onSttError = null;
       _stt.cancel();
     });
   }

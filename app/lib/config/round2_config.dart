@@ -18,6 +18,10 @@ class Round2Config {
   static const askTimeout = Duration(seconds: 15);
   static const maxRetries = 1;
 
+  /// Hands-free: on the home screen Saathi greets and then listens by itself (no mic tap).
+  /// Turn off with --dart-define=HANDS_FREE=false.
+  static const handsFree = bool.fromEnvironment('HANDS_FREE', defaultValue: true);
+
   static String apiBaseUrl() =>
       configuredApiBaseUrl.isNotEmpty ? configuredApiBaseUrl : hostedApiBaseUrl;
 }

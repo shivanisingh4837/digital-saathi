@@ -29,6 +29,7 @@ class StringsHi {
   static const common = HiCommon();
   static const splash = HiSplash();
   static const setup = HiSetup();
+  static const setupVoice = HiSetupVoice();
   static const home = HiHome();
   static const listening = HiListening();
   static const thinking = HiThinking();
@@ -41,6 +42,7 @@ class StringsHi {
   static const notUnderstood = HiNotUnderstood();
   static const error = HiError();
   static const demo = HiDemo();
+  static const guide = HiGuide();
   static const debug = HiDebug();
 }
 
@@ -76,6 +78,45 @@ class HiSetup {
   final continueButton = 'Aage';
   final startButton = 'Shuru karein';
   final validation = 'Naam, rishta aur poora phone number bhariye.';
+  final moneyCardTitle = 'Paise ke faisle lene wale (zaroori)';
+  final moneyCardHint = 'Paise, bank ya OTP ki baat par Saathi inhe bataega.';
+  final familyCardTitle = 'Parivar ka sadasya (zaroori)';
+  final extraCardTitle = 'Aur contact (zaroori nahi)';
+  final missingMoney = 'Paise ke faisle lene wale vyakti ka naam, rishta aur poora number bhariye. Iske bina aage nahi badh sakte.';
+  final missingFamily = 'Parivar ke ek sadasya ka naam, rishta aur poora number bhariye. Iske bina aage nahi badh sakte.';
+  final backButton = 'Peeche';
+}
+
+/// Spoken questions that fill the setup screens by voice.
+class HiSetupVoice {
+  const HiSetupVoice();
+  final askName = 'Namaste! Main Saathi hoon. Aapka naam kya hai?';
+  final askNameAgain = 'Maaf kijiye, samajh nahi aaya. Sirf apna naam boliye.';
+  String askAge(String name) => '$name ji, aapki umar kitne saal hai?';
+  final askAgeAgain = 'Umar sirf number mein boliye, jaise: 75.';
+  final askLanguage = 'Aap Hindi mein baat karna pasand karenge, ya Hinglish mein?';
+  String profileReadback(String name, int age, String language) =>
+      'Aapka naam $name, umar $age saal, bhasha ${language == 'hindi' ? 'Hindi' : 'Hinglish'}. Kya ye sahi hai? Haan ya nahi boliye.';
+  final sayYesNo = 'Haan ya nahi boliye.';
+  final contactsIntro =
+      'Ab do zaroori contact jodte hain. Pehla, jo aapke paise ke faisle lete hain. Doosra, parivar ka koi sadasya.';
+  String askContactName(int n) => switch (n) {
+        1 => 'Pehla contact: jo aapke paise ke faisle lete hain, unka naam boliye.',
+        2 => 'Doosra contact: parivar ke kisi sadasya ka naam boliye.',
+        _ => 'Naye contact ka naam boliye.',
+      };
+  final askContactNameAgain = 'Sirf naam boliye, jaise Rahul.';
+  String askPhone(String name) => '$name ka das ankon ka mobile number boliye.';
+  final askPhoneAgain = 'Number ek-ek ank karke dheere boliye.';
+  String askRelation(String name) => '$name aapke kya lagte hain? Jaise beta, beti, bhai, ya dost.';
+  final askRelationAgain = 'Rishta boliye, jaise beta ya beti.';
+  String contactReadback(String name, String relation, String phone) =>
+      '$name, $relation, number $phone. Kya ye sahi hai? Haan ya nahi boliye.';
+  final askMore = 'Kya aur koi contact jodna hai? Haan ya nahi boliye.';
+  final typeInstead = 'Koi baat nahi. Aap neeche likh bhi sakte hain, ya Bolkar bhariye button dabaiye.';
+  final fillByVoiceButton = 'Bolkar bhariye';
+  final typeButton = 'Main khud likhunga';
+  final stoppedTyping = 'Theek hai, ruk gaya. Aap likh sakte hain, ya Bolkar bhariye button dabaiye.';
 }
 
 class HiHome {
@@ -89,6 +130,11 @@ class HiHome {
   final exampleTwo = 'Ramesh ko phone karo';
   final exampleTwoQuery = 'Ramesh ko phone karo';
   String speakExamplePrefix(String example) => 'Aap aise bol sakte hain: $example';
+  // Hands-free waiting on the home screen after a silence.
+  final readyQuestion = 'Kya aap kuch poochna chahte hain? "Haan" boliye, ya seedhe apna kaam boliye.';
+  final waitingHint = 'Main sun raha hoon. "Haan" ya "Saathi" boliye, ya seedhe apna kaam.';
+  final noThanks = 'Theek hai. Jab zaroorat ho, mic button dabaiye.';
+  final stopped = 'Theek hai, ruk gaya. Jab zaroorat ho, "Saathi" boliye ya mic button dabaiye.';
 }
 
 class HiListening {
@@ -128,6 +174,13 @@ class HiConfirm {
         'maps' => 'Map khul gaya. Rasta dekhne ke liye neela button dabaiye.',
         _ => 'Google khul gaya. Jo jawab chahiye, us par dabaiye.',
       };
+  final voiceHint = 'Boliye: Haan, Nahi ya Badlo';
+  final sayYesNo = 'Haan ya Nahi boliye.';
+  String tapToOpen(String kind) => switch (kind) {
+        'youtube' => 'YouTube khol raha hoon. Agar nahi khula, to Haan button dabaiye.',
+        'maps' => 'Map khol raha hoon. Agar nahi khula, to Haan button dabaiye.',
+        _ => 'Google khol raha hoon. Agar nahi khula, to Haan button dabaiye.',
+      };
   final yesSemantics = 'Haan, aage badhein';
   final editSemantics = 'Badlo, phir se bolein';
   final noSemantics = 'Nahi, wapas Home jayein';
@@ -154,6 +207,10 @@ class HiLesson {
   final videoOnlySpeech = 'Iska video hai. Video dekhiye button dabaiye.';
   final phoneSettingWebNote = 'Ye apne phone ki Settings mein kijiye.';
   final repeatButton = 'Phir se batao';
+  final voiceHint = 'Boliye: "Aage", "Phir se", "Peeche" ya "Bas"';
+  final voiceRetry = 'Aage jaane ke liye "Aage" boliye. Dobara sunne ke liye "Phir se" boliye.';
+  final videoTapHint = 'Video khul raha hai. Agar nahi khula, to Video dekhiye button dabaiye.';
+  final apiDoneSpeech = 'Bahut badhiya! Aapne ye seekh liya.';
   List<LessonStepCopy> get steps => const [
         LessonStepCopy(
           stepNumber: 1,
@@ -196,6 +253,7 @@ class HiLessonDone {
   final afterReturnYes = 'Haan';
   final afterReturnRetry = 'Nahi, phir se sikhao';
   final successBadgeSemantics = 'Seekhne ka kaam poora hua';
+  final voiceHint = 'Boliye: "Haan", "Phir se sikhao" ya "Bas"';
 }
 
 class HiMoneyBlocked {
@@ -225,6 +283,9 @@ class HiError {
   final retryButton = 'Bhejo';
   final tryAgainListeningButton = 'Phir se koshish karein';
   final appUnavailable = 'Phone app nahi khul paya. Dobara koshish karein.';
+  String contactNotSaved(String name) =>
+      '$name aapke contacts mein nahi hai. Pehle unka number Saathi mein jodiye.';
+  final contactNotSavedGeneric = 'Yeh naam aapke contacts mein nahi mila. Pehle unka number jodiye.';
 }
 
 class HiDemo {
@@ -232,12 +293,28 @@ class HiDemo {
   final messagesTitle = 'Demo Messages';
   final dialerTitle = 'Demo Phone';
   final demoLabel = 'Demo phone';
-  final sendButton = 'Send';
+  // These are also the ACCESSIBLE NAMES the guide finds the buttons by.
+  final sendButton = 'Bhejein';
   final callButton = 'Call';
-  final backToSaathi = 'Saathi par wapas';
+  final endCallButton = 'Call kaatein';
+  final backToSaathi = 'Saathi par wapas jaayein';
+  final callEnded = 'Call khatam ho gayi';
   final draftHint = 'Sandesh likhein';
   final sentLabel = 'Sandesh bhej diya gaya';
   String calling(String name) => '$name ko call ho raha hai...';
+}
+
+/// Spoken steps of the accessibility guide in the demo Messages / Dialer apps.
+class HiGuide {
+  const HiGuide();
+  final tag = '👇 Yahan dabaiye';
+  final sendStep = 'Aapka sandesh likha hua hai. Neeche hare button ko dabaiye, sandesh chala jayega.';
+  final sentStep = 'Shabash! Sandesh chala gaya. Ab neeche wale button se Saathi par wapas aaiye.';
+  final callStep = 'Neeche hara gol button dabaiye, call lag jayegi.';
+  final callOnStep = 'Baat ho jaaye to laal button dabakar call kaatiye.';
+  final callEndedStep = 'Call kat gayi. Ab neeche wale button se Saathi par wapas aaiye.';
+  final praiseMessage = 'Shabash! Aapne khud sandesh bhej diya.';
+  final praiseCall = 'Shabash! Aapne khud call kar li.';
 }
 
 class HiDebug {

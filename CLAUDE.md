@@ -210,7 +210,78 @@ Run: `cd app && flutter run -d chrome --dart-define=API_KEY=$(cat ../.secrets/ap
 ---
 
 ## 7. Change log (newest first)
-- **2026-11-30 19:45 IST** — Live Flutter tests vs hosted API: **17 pass, 4 fail**, all from the undeployed `/ask` rebuild (422 on `output_text_lang`) and missing `phone_setting` intent. App fell back to the built-in lesson as designed. Fix = redeploy from the `backend` worktree. Added `app/dart_test.yaml` (`live` tag).
+- **2026-11-30 22:00 IST** — "Ruko" everywhere Saathi listens: `isStopCommand` (whole answer is
+  stop + filler words: ruko/bas/band karo/rehne do/wapas jao/रुको; "bas pahunch raha hoon" is not)
+  -> `_stopByVoice` -> `home(quiet: true)`: says "ruk gaya", then only waits for "Saathi"/haan.
+  Checked in processUserQuery (listening + follow-ups), confirm, lessons, home wait loop.
+  Setup forms: ruko stops the questions; "peeche/wapas" on contacts -> `backToProfileSetup`
+  (profile fields keep setupName/Age/Language; only empty fields are asked). Contacts: fixed
+  cards — 1 money decisions (required), 2 family (required), more optional (empty ones skipped);
+  no role dropdown; voice asks name -> number -> relation one by one, intro first; Save says
+  what is missing. Contacts screen has a "Peeche" button. Test: stop_command_test.
+- **2026-11-30 21:45 IST** — Setup screens by voice (profile + contacts). `services/voice_form.dart`
+  (pure parsers: cleanName, parseAge, parsePhone, relationIn/cleanRelation, parseLanguage,
+  speakablePhone; Devanagari + Devanagari digits). Controller `askByVoice(question)` (speak,
+  listen once, '' = silence, null = stopped), `voiceFormPrompt`, `stopVoiceForm`,
+  `parseContactSpeech` (local first, hosted /contact/parse fallback for numbers said in words).
+  Screens use `_VoiceFormMixin`: auto-starts (hands-free), "Bolkar bhariye" / "Main khud likhunga"
+  button, tapping a field stops it. Profile: name -> age -> language -> read-back. Contacts:
+  name+number in one answer -> missing parts -> relation -> read-back -> "aur jodna hai?" -> save.
+  Fields stay editable. Test: voice_form_test.
+- **2026-11-30 21:30 IST** — Hands-free home LOOP: silence on the auto-listening screen ->
+  home, asks once "Kya aap kuch poochna chahte hain?" (`HiHome.readyQuestion`), then listens
+  quietly in a loop (`_waitForReady`, max 25 rounds ~3 min, `homeWaiting` shows a hint).
+  `parseReadyAnswer`: short haan/taiyaar/"Saathi" -> listening screen (`_listenForCommand`,
+  silence loops back), a whole command -> processed directly, short nahi/baad mein -> stop.
+  Test: ready_answer_test.
+- **2026-11-30 21:20 IST** — Lessons by voice: after each step is spoken the app listens
+  (`_speakLessonLine` -> `_sayThenListenLesson`, `parseLessonCommand` -> `LessonCommand`):
+  aage/agla/fir/ho gaya/haan = next, phir se/dobara/samjha nahi = repeat, peeche = back
+  (`previousStep`), video, bas/band/ruko = home. One spoken re-prompt on an unclear answer,
+  silence = wait for buttons, off in SIMULATE_VOICE. Lesson-done screen: haan = open Messages /
+  done, phir se = restart. /api/ask lessons now end with praise + home (no "try in Messages").
+  Hints on screen (`HiLesson.voiceHint`, `HiLessonDone.voiceHint`). Test: lesson_command_test.
+- **2026-11-30 21:15 IST** — Accessibility guide in the demo Messages/Dialer apps (web), native
+  Flutter, no iframe. `widgets/guide_highlight.dart`: finds a button by its ACCESSIBLE NAME
+  (label/tooltip) in Flutter's semantics tree (`ensureSemantics`, re-checked every 250 ms) and
+  draws a pulsing amber ring + "👇 Yahan dabaiye" over it (IgnorePointer, taps pass through).
+  Controller `guideTarget` + `_guide(target, line)` speaks each step (`StringsHi.guide`):
+  Messages: green "Bhejein" -> "Saathi par wapas jaayein". Dialer: "Call" (tooltip) -> red
+  "Call kaatein" (`demoCallEnd`, `demoCallEnded`) -> back. `returnFromDemo` now praises
+  ("Shabash! Aapne khud …") and goes home (`home(say:)`), instead of the teach card. Android
+  native path unchanged. Test: `test/guide_highlight_test.dart`. Uncommitted, awaiting user test.
+  Rect fix: apply ALL semantics transforms (physical px), then divide by devicePixelRatio
+  (skipping the root transform drew the ring in the wrong place). Widget tests 3/3 pass.
+- **2026-11-30 20:45 IST** — Web: spoken "haan" on a YouTube/Maps/Google confirm now TRIES to
+  open the tab and says "agar nahi khula, to Haan button dabaiye" (Chrome blocks untapped pop-ups
+  unless the site is allowed; url_launcher cannot detect the block). Demo machines: allow pop-ups
+  for localhost and the run.app domain. Android has no such limit.
+- **2026-11-30 20:40 IST** — Hands-free home (`Round2Config.handsFree`, dart-define HANDS_FREE,
+  default on): home greets then listens without a tap; silence or no mic -> idle home (no error);
+  no auto-listen after opening YouTube/Maps in another tab (`home(listen: false)`). Chrome blocks
+  speech OUTPUT before the first click (greeting may be silent on a cold reload); listening works
+  once mic permission is granted. Not committed (user testing).
+- **2026-11-30 20:35 IST** — Voice confirmation on the confirm screen ("haan/ji/theek hai" yes,
+  "nahi/mat" no — checked first, "badlo" edit; Devanagari too; buttons stay; web links still need
+  the Haan TAP because browsers block untapped tabs). Bug fixed: the answer to "Kya sandesh bhejna
+  hai?" was glued onto the first sentence and re-classified (Meena message -> Maps). Now
+  `AskAgain.intent` remembers the action and `_answerFollowUp` uses the answer directly as the
+  message / search text (after a money-guard check of the answer alone). 0.7 s gap between mic
+  sessions. Not committed yet (user testing first).
+- **2026-11-30 20:20 IST** — First live voice run showed: hi-IN speech recognition returns
+  DEVANAGARI ("प्रिया"), so the Roman-only ContactMatcher matched nothing. Fixed: ContactMatcher
+  transliterates Devanagari (both sides) + fuzzy match for 5+ letter words (never beti~beta), and
+  returns the exact words matched (`phraseFor`), which are sent as `contact`. New `ContactNotSaved`
+  result: a name the backend heard but not in saved contacts -> error screen "<Name> aapke contacts
+  mein nahi hai" (also for an unknown name answered to "Kisko?"). Voice: a late "done" from the
+  previous mic session no longer ends a follow-up instantly; empty follow-up answer re-asks once.
+  Debug-only `[Saathi]` flow logs in the controller (never the words said).
+- **2026-11-30 20:05 IST** — Backend redeployed from `backend` (health has `youtube`). Flutter
+  integration committed on `flutter-api-integration` (d36191d). **Live 21/21 + offline 50/50 pass.**
+  Lesson learned: VS Code branch switches discarded uncommitted Flutter edits twice — commit or
+  `git stash` before switching. `gcloud` lives in `~/Downloads/google-cloud-sdk`
+  (`source ~/Downloads/google-cloud-sdk/path.zsh.inc` if a terminal can't find it).
+- **2026-11-30 19:45 IST** — (resolved 20:05) Live Flutter tests vs hosted API: **17 pass, 4 fail**, all from the undeployed `/ask` rebuild (422 on `output_text_lang`) and missing `phone_setting` intent. App fell back to the built-in lesson as designed. Fix = redeploy from the `backend` worktree. Added `app/dart_test.yaml` (`live` tag).
 - **2026-11-30 19:42 IST** — Offline Flutter tests run on Shashank's Mac: **50/50 pass** (profile store + API client). Live tests pending backend redeploy.
 - **2026-11-30 20:00 IST** — Flutter tests added (see "Flutter tests"). Fixed: a phone-setting
   answer with no steps (AI off) no longer becomes NotUnderstood / an empty lesson. Found: live

@@ -61,10 +61,19 @@ class MoneyBlocked extends IntentResult {
   final String? reason;
 }
 
+/// The elder named someone (e.g. "Mohan") who is not in the saved contacts.
+class ContactNotSaved extends IntentResult {
+  const ContactNotSaved(this.name);
+  final String name;   // as the backend heard it, e.g. "Mohan"
+}
+
 class AskAgain extends IntentResult {
-  const AskAgain(this.prompt, {this.needs});
+  const AskAgain(this.prompt, {this.needs, this.intent});
   final String prompt;
   final String? needs;
+  /// What the elder asked for (message | call | youtube | search | maps), so the app can use
+  /// the follow-up answer directly instead of re-guessing from a glued-together sentence.
+  final String? intent;
 }
 
 class NotUnderstood extends IntentResult {
@@ -104,9 +113,12 @@ class ParsedContact {
 }
 
 abstract class SaathiApi {
+  /// [matchedContact]: the saved contact Flutter found in [text] (ContactMatcher).
+  /// [contactPhrase]: the words in [text] that named it, exactly as said ("प्रिया", "beti").
   Future<IntentResult> understand(
     String text, {
     LocalContact? matchedContact,
+    String? contactPhrase,
     required String language,
     required String platform,
   });
@@ -144,20 +156,30 @@ class HttpSaathiApi implements SaathiApi {
   Future<IntentResult> understand(
     String text, {
     LocalContact? matchedContact,
+    String? contactPhrase,
     required String language,
     required String platform,
   }) async {
     final trimmed = text.trim();
     if (trimmed.isEmpty) return const NotUnderstood();
     final capped = trimmed.length > 500 ? trimmed.substring(0, 500) : trimmed;
+    // The words that named the contact: from ContactMatcher, else found by name in the text.
+    final phrase = matchedContact == null
+        ? null
+        : (contactPhrase != null && capped.contains(contactPhrase)
+            ? contactPhrase
+            : _phraseInText(capped, matchedContact));
 
+    if (kDebugMode) {
+      debugPrint('Saathi API /understand: sending (chars=${capped.length}, '
+          'contact=${matchedContact != null}, contact_words_sent=${phrase != null})');
+    }
     final body = await _post('/understand', {
       'text': capped,
       'language': language,
       // The words in the sentence that name the contact (e.g. "Priya", "beti").
       // The phone number never leaves the device.
-      if (matchedContact != null && _phraseInText(capped, matchedContact) != null)
-        'contact': _phraseInText(capped, matchedContact),
+      if (phrase != null) 'contact': phrase,
     });
     if (body == null) return const ServerError();
     return _mapUnderstand(body, capped, matchedContact, language);
@@ -171,6 +193,10 @@ class HttpSaathiApi implements SaathiApi {
   ) async {
     final intent = body['intent'];
     final needs = body['needs'] is String ? body['needs'] as String : null;
+    // Name the backend heard in the text when Flutter found no saved contact.
+    final heardName = body['contact_name'] is String && (body['contact_name'] as String).trim().isNotEmpty
+        ? _titleCase(body['contact_name'] as String)
+        : null;
     switch (intent) {
       case 'money_blocked':
         return MoneyBlocked(
@@ -179,18 +205,20 @@ class HttpSaathiApi implements SaathiApi {
         );
 
       case 'message':
+        if (contact == null && heardName != null) return ContactNotSaved(heardName);
         if (contact == null || needs == 'contact') {
-          return const AskAgain('Kisko sandesh bhejna hai?', needs: 'contact');
+          return const AskAgain('Kisko sandesh bhejna hai?', needs: 'contact', intent: 'message');
         }
         final message = body['message'];
         if (needs == 'message' || message is! String || message.trim().isEmpty) {
-          return const AskAgain('Kya sandesh bhejna hai?', needs: 'message');
+          return const AskAgain('Kya sandesh bhejna hai?', needs: 'message', intent: 'message');
         }
         return SendMessageConfirm(contact, message.length > 1000 ? message.substring(0, 1000) : message);
 
       case 'call':
+        if (contact == null && heardName != null) return ContactNotSaved(heardName);
         if (contact == null || needs == 'contact') {
-          return const AskAgain('Kisko phone karna hai?', needs: 'contact');
+          return const AskAgain('Kisko phone karna hai?', needs: 'contact', intent: 'call');
         }
         return CallConfirm(contact);
 
@@ -202,12 +230,13 @@ class HttpSaathiApi implements SaathiApi {
           return AskAgain(
             intent == 'maps' ? 'Kahan jaana hai?' : 'Kya dhundna ya chalana hai?',
             needs: 'query',
+            intent: intent as String,
           );
         }
         return OpenLinkConfirm(
           kind: intent as String,
           query: query,
-          url: _linkFor(intent, query, body['maps_mode']),
+          url: linkFor(intent, query, body['maps_mode']),
         );
 
       case 'how_to':
@@ -311,6 +340,11 @@ class HttpSaathiApi implements SaathiApi {
           data: data,
           options: timeout == null ? null : Options(receiveTimeout: timeout, sendTimeout: timeout),
         );
+        if (kDebugMode) {
+          final d = response.data;
+          debugPrint('Saathi API $path: HTTP ${response.statusCode} '
+              '${d?['intent'] ?? d?['kind'] ?? ''}');
+        }
         if (response.statusCode == 200 && response.data != null) return response.data;
         return null;
       } on DioException catch (e) {
@@ -349,7 +383,14 @@ class HttpSaathiApi implements SaathiApi {
     return null;
   }
 
-  static Uri _linkFor(String intent, String query, Object? mapsMode) {
+  static String _titleCase(String s) => s
+      .trim()
+      .split(RegExp(r'\s+'))
+      .map((w) => w.isEmpty ? w : w[0].toUpperCase() + w.substring(1))
+      .join(' ');
+
+  /// YouTube / Google / Maps link for a query (also used for follow-up answers).
+  static Uri linkFor(String intent, String query, Object? mapsMode) {
     switch (intent) {
       case 'youtube':
         return Uri.https('www.youtube.com', '/results', {'search_query': query});

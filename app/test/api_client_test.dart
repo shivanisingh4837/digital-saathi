@@ -47,6 +47,20 @@ void main() {
       expect(backend.last('/understand').body!['contact'], 'SHARMA JI');
     });
 
+    test('sends the matcher words as said, even in Devanagari', () async {
+      final backend = FakeBackend({'/understand': understandReply('call')});
+      await client(backend).understand('प्रिया को फोन लगाओ',
+          matchedContact: priya, contactPhrase: 'प्रिया', language: 'hinglish', platform: 'web');
+      expect(backend.last('/understand').body!['contact'], 'प्रिया');
+    });
+
+    test('a contactPhrase that is not in the text is not sent', () async {
+      final backend = FakeBackend({'/understand': understandReply('call')});
+      await client(backend).understand('beti ko call karo',
+          matchedContact: priya, contactPhrase: 'xyz', language: 'hinglish', platform: 'web');
+      expect(backend.last('/understand').body!['contact'], 'beti');   // falls back to the name lookup
+    });
+
     test('no contact field when no contact was matched', () async {
       final backend = FakeBackend({'/understand': understandReply('youtube', {'query': 'bhajan'})});
       await say(backend, 'bhajan lagao');
@@ -90,11 +104,22 @@ void main() {
       expect(r.message, 'main aa raha hoon');
     });
 
-    test('message but no saved contact matched -> ask who', () async {
+    test('named someone who is not saved -> ContactNotSaved with the name', () async {
       final backend = FakeBackend({
-        '/understand': understandReply('message', {'contact_name': 'mohan', 'contact_source': 'text', 'message': 'hi'}),
+        '/understand': understandReply('message', {'contact_name': 'mohan lal', 'contact_source': 'text', 'message': 'hi'}),
       });
-      final r = await say(backend, 'Mohan ko bolo ki hi');
+      final r = await say(backend, 'Mohan Lal ko bolo ki hi');
+      expect(r, isA<ContactNotSaved>().having((c) => c.name, 'name', 'Mohan Lal'));
+    });
+
+    test('call to someone not saved -> ContactNotSaved', () async {
+      final backend = FakeBackend({'/understand': understandReply('call', {'contact_name': 'mohan', 'contact_source': 'text'})});
+      expect(await say(backend, 'Mohan ko call karo'), isA<ContactNotSaved>());
+    });
+
+    test('no name at all -> ask who', () async {
+      final backend = FakeBackend({'/understand': understandReply('message', {'needs': 'contact'})});
+      final r = await say(backend, 'message bhejo ki main aa raha hoon');
       expect(r, isA<AskAgain>().having((a) => a.needs, 'needs', 'contact'));
     });
 
@@ -102,6 +127,21 @@ void main() {
       final backend = FakeBackend({'/understand': understandReply('message', {'needs': 'message'})});
       final r = await say(backend, 'Priya ko message karo', contact: priya);
       expect(r, isA<AskAgain>().having((a) => a.needs, 'needs', 'message'));
+    });
+
+    test('follow-up questions say which action they belong to', () async {
+      var backend = FakeBackend({'/understand': understandReply('message', {'needs': 'message'})});
+      expect(await say(backend, 'Meena ko sandesh bhejo', contact: priya),
+          isA<AskAgain>().having((a) => a.intent, 'intent', 'message'));
+      backend = FakeBackend({'/understand': understandReply('youtube', {'needs': 'query'})});
+      expect(await say(backend, 'youtube chalao'), isA<AskAgain>().having((a) => a.intent, 'intent', 'youtube'));
+      backend = FakeBackend({'/understand': understandReply('call', {'needs': 'contact'})});
+      expect(await say(backend, 'call karo'), isA<AskAgain>().having((a) => a.intent, 'intent', 'call'));
+    });
+
+    test('linkFor builds the same links for follow-up answers', () {
+      expect(HttpSaathiApi.linkFor('youtube', 'bhajan', null).queryParameters['search_query'], 'bhajan');
+      expect(HttpSaathiApi.linkFor('maps', 'mandir', null).path, '/maps/search/');
     });
 
     test('call -> confirm call', () async {
