@@ -1,0 +1,18 @@
+.env
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Flutter-generated files. Keep backend/app/static/ tracked for Docker builds.
+app/.dart_tool/
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/build/
+app/.packages
+app/.metadata
+app/.idea/
+app/*.iml
+
+# Local Python environments
+.venv/
+venv/

@@ -1,0 +1,45 @@
+money_words:
+  - paise
+  - paisa
+  - rupaye
+  - rupees
+  - rs
+  - amount
+  - upi
+  - paytm
+  - gpay
+  - google pay
+  - phonepe
+  - bank
+  - khata
+  - account
+  - balance
+  - card
+  - cvv
+  - ifsc
+  - net banking
+  - transfer
+  - payment
+money_actions:
+  - bhej
+  - bhejna
+  - bhejo
+  - send
+  - transfer
+  - pay
+  - payment
+  - karo
+  - kar do
+  - karna
+share_words:
+  - batao
+  - bata do
+  - bhejo
+  - share
+  - bol do
+  - de do
+otp_words:
+  - otp
+  - pin
+  - code
+  - password

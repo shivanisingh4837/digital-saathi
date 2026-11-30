@@ -1,0 +1,10 @@
+services:
+  saathi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      PORT: ${PORT:-8000}
+      LLM_ENABLED: ${LLM_ENABLED:-false}
