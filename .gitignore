@@ -1,18 +1,38 @@
+# ---- secrets ----
 .env
-__pycache__/
-*.py[cod]
-.pytest_cache/
+.secrets/
+*.jks
+*.keystore
+key.properties
 
-# Flutter-generated files. Keep backend/app/static/ tracked for Docker builds.
+# ---- IDE ----
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# ---- Python ----
+backend/.venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# ---- Flutter / Android ----
+app/build/
 app/.dart_tool/
 app/.flutter-plugins
 app/.flutter-plugins-dependencies
-app/build/
 app/.packages
-app/.metadata
-app/.idea/
-app/*.iml
+app/android/.gradle/
+app/android/local.properties
+app/android/app/release/
+app/ios/Pods/
 
-# Local Python environments
-.venv/
-venv/
+# backend/app/static/ is committed on purpose (Flutter web build + APK for Docker).
+
+# ---- more secrets / leftovers ----
+.env.*
+!.env.example
+*.bak

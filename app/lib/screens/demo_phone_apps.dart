@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../controllers/saathi_controller.dart';
 import '../strings_hi.dart';
 import '../theme/saathi_theme.dart';
+import '../widgets/guide_highlight.dart';
 import '../widgets/saathi_button.dart';
 
 class DemoMessagesScreen extends StatefulWidget {
@@ -29,6 +30,7 @@ class _DemoMessagesScreenState extends State<DemoMessagesScreen> {
     return _DemoAppFrame(
       title: StringsHi.demo.messagesTitle,
       onBack: widget.c.returnFromDemo,
+      guideTarget: widget.c.guideTarget,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -89,7 +91,14 @@ class _DemoMessagesScreenState extends State<DemoMessagesScreen> {
           if (sent == null)
             ElevatedButton.icon(
               onPressed: _draft.text.trim().isEmpty ? null : () => widget.c.demoMessageSent(_draft.text.trim()),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xff20a464),
+                foregroundColor: Colors.white,
+                minimumSize: const Size.fromHeight(56),
+                textStyle: st(18, weight: FontWeight.w700),
+              ),
               icon: const Icon(Icons.send_rounded),
+              // Text = accessible name "Bhejein": the guide finds the button by it.
               label: Text(StringsHi.demo.sendButton),
             )
           else ...[
@@ -112,10 +121,12 @@ class DemoDialerScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final contact = c.confirmContact;
-    final calling = c.demoCallStarted;
+    final calling = c.demoCallStarted && !c.demoCallEnded;
+    final ended = c.demoCallEnded;
     return _DemoAppFrame(
       title: StringsHi.demo.dialerTitle,
       onBack: c.returnFromDemo,
+      guideTarget: c.guideTarget,
       child: Column(
         children: [
           const _DemoBadge(),
@@ -123,7 +134,7 @@ class DemoDialerScreen extends StatelessWidget {
           CircleAvatar(
             radius: 38,
             backgroundColor: const Color(0xffd9e8f7),
-            child: Icon(calling ? Icons.call_rounded : Icons.person_rounded,
+            child: Icon(calling ? Icons.call_rounded : (ended ? Icons.call_end_rounded : Icons.person_rounded),
                 size: 40, color: const Color(0xff24558a)),
           ),
           const SizedBox(height: 14),
@@ -133,19 +144,34 @@ class DemoDialerScreen extends StatelessWidget {
           if (calling)
             Text(StringsHi.demo.calling(contact?.name ?? 'Contact'),
                 textAlign: TextAlign.center, style: st(19, color: SaathiColors.inkDeep, weight: FontWeight.w600))
+          else if (ended)
+            Text(StringsHi.demo.callEnded,
+                textAlign: TextAlign.center, style: st(19, color: SaathiColors.inkDeep, weight: FontWeight.w600))
           else
             _DialPad(),
           const SizedBox(height: 24),
-          if (!calling)
+          // Tooltips = accessible names "Call" / "Call kaatein": the guide finds the buttons by them.
+          if (ended)
+            SaathiButton(label: StringsHi.demo.backToSaathi, icon: Icons.arrow_back_rounded,
+                onPressed: c.returnFromDemo)
+          else if (calling)
             FloatingActionButton.large(
+              heroTag: 'demo-end-call',
+              tooltip: StringsHi.demo.endCallButton,
+              onPressed: c.demoCallEnd,
+              backgroundColor: const Color(0xffd93025),
+              foregroundColor: Colors.white,
+              child: const Icon(Icons.call_end_rounded, size: 32),
+            )
+          else
+            FloatingActionButton.large(
+              heroTag: 'demo-call',
+              tooltip: StringsHi.demo.callButton,
               onPressed: contact == null ? null : c.demoCallPressed,
               backgroundColor: const Color(0xff20a464),
               foregroundColor: Colors.white,
               child: const Icon(Icons.call_rounded, size: 32),
-            )
-          else
-            SaathiButton(label: StringsHi.demo.backToSaathi, icon: Icons.arrow_back_rounded,
-                onPressed: c.returnFromDemo),
+            ),
           const SizedBox(height: 16),
         ],
       ),
@@ -154,13 +180,17 @@ class DemoDialerScreen extends StatelessWidget {
 }
 
 class _DemoAppFrame extends StatelessWidget {
-  const _DemoAppFrame({required this.title, required this.onBack, required this.child});
+  const _DemoAppFrame({required this.title, required this.onBack, required this.child, this.guideTarget});
   final String title;
   final VoidCallback onBack;
   final Widget child;
+  /// Accessible name of the button the guide rings (null = no guide).
+  final String? guideTarget;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => GuideHighlight(
+      targetLabel: guideTarget,
+      child: Container(
         margin: const EdgeInsets.all(14),
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
         decoration: BoxDecoration(color: const Color(0xfffafbf9), borderRadius: BorderRadius.circular(28)),
@@ -174,7 +204,7 @@ class _DemoAppFrame extends StatelessWidget {
             Expanded(child: SingleChildScrollView(child: child)),
           ],
         ),
-      );
+      ));
 }
 
 class _DemoBadge extends StatelessWidget {

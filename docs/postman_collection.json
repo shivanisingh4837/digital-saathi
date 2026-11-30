@@ -1,0 +1,924 @@
+{
+  "info": {
+    "name": "Digital Saathi API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "apiKey",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "health"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Message - contact from app",
+      "request": {
+        "method": "POST",
+        "description": "Contact found by the app -> contact_source = app",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Priya ko bolo ki main kal subah aaunga\",\n  \"language\": \"hinglish\",\n  \"contact\": \"Priya\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/understand",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "understand"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Message - no contact (backend finds it)",
+      "request": {
+        "method": "POST",
+        "description": "No contact sent -> contact_source = text",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Priya ko bolo ki main kal subah aaunga\",\n  \"language\": \"hinglish\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/understand",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "understand"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Message - name at the end",
+      "request": {
+        "method": "POST",
+        "description": "Message before the contact",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"main ghar pahunch gaya Rahul ko bata do\",\n  \"language\": \"hinglish\",\n  \"contact\": \"Rahul\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/understand",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "understand"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Message - Devanagari",
+      "request": {
+        "method": "POST",
+        "description": "Hindi script",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"प्रिया को बोलो कि मैं कल आऊंगा\",\n  \"language\": \"hi\",\n  \"contact\": \"प्रिया\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/understand",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "understand"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Call - two-word name",
+      "request": {
+        "method": "POST",
+        "description": "",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Sharma ji ko phone lagao\",\n  \"language\": \"hinglish\",\n  \"contact\": \"Sharma ji\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/understand",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "understand"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Video call - relation word",
+      "request": {
+        "method": "POST",
+        "description": "",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"beti ko video call karo\",\n  \"language\": \"hinglish\",\n  \"contact\": \"beti\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/understand",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "understand"
+          ]
+        }
+      }
+    },
+    {
+      "name": "YouTube",
+      "request": {
+        "method": "POST",
+        "description": "query = Kishore Kumar ke gaane",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Kishore Kumar ke gaane lagao\",\n  \"language\": \"hinglish\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/understand",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "understand"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Maps",
+      "request": {
+        "method": "POST",
+        "description": "maps_mode = directions",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Hanuman mandir ka rasta batao\",\n  \"language\": \"hinglish\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/understand",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "understand"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Money blocked",
+      "request": {
+        "method": "POST",
+        "description": "intent = money_blocked, suggest_alert = true",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Rahul ko 5000 rupaye UPI kar do\",\n  \"language\": \"hinglish\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/understand",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "understand"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Error - empty text (400)",
+      "request": {
+        "method": "POST",
+        "description": "invalid_input: text is required",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"\",\n  \"language\": \"hinglish\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/understand",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "understand"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Error - empty language (400)",
+      "request": {
+        "method": "POST",
+        "description": "invalid_input: language is required",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Rahul ko call karo\",\n  \"language\": \"\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/understand",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "understand"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Error - missing language (422)",
+      "request": {
+        "method": "POST",
+        "description": "validation_error",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Rahul ko call karo\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/understand",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "understand"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Scam check - allowed",
+      "request": {
+        "method": "POST",
+        "description": "maps_mode = directions",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Papa main kal subah 9 baje aaungi\",\n  \"output_text_lang\": \"en\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/scam-check",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "scam-check"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Scam check - not allowed",
+      "request": {
+        "method": "POST",
+        "description": "maps_mode = directions",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"abe oye kamine\",\n  \"output_text_lang\": \"hinglish\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/scam-check",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "scam-check"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Scam check - empty text (400)",
+      "request": {
+        "method": "POST",
+        "description": "maps_mode = directions",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"\",\n  \"output_text_lang\": \"en\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/scam-check",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "scam-check"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Scam check - not allowed, Hindi reason",
+      "request": {
+        "method": "POST",
+        "description": "maps_mode = directions",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"tu kamina hai\",\n  \"output_text_lang\": \"hi\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/scam-check",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "scam-check"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Scam check - unsupported language (400)",
+      "request": {
+        "method": "POST",
+        "description": "maps_mode = directions",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"hello\",\n  \"output_text_lang\": \"tamil\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/scam-check",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "scam-check"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Contact - spoken digits",
+      "request": {
+        "method": "POST",
+        "description": "maps_mode = directions",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Sharma ji ka number jodo nau aath saat chhe paanch chaar teen do ek shunya\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/contact/parse",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "contact",
+            "parse"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Contact - no name (needs contact)",
+      "request": {
+        "method": "POST",
+        "description": "maps_mode = directions",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"mujhe ek 9876543210 ka contact add krna h\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/contact/parse",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "contact",
+            "parse"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Contact - foreign, step 1 (needs country)",
+      "request": {
+        "method": "POST",
+        "description": "maps_mode = directions",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Sunil ka number jodo 2025550143\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/contact/parse",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "contact",
+            "parse"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Contact - foreign, step 2",
+      "request": {
+        "method": "POST",
+        "description": "maps_mode = directions",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Sunil ka number jodo 2025550143\",\n  \"country_hint\": \"America\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/contact/parse",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "contact",
+            "parse"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Contact - empty text (400)",
+      "request": {
+        "method": "POST",
+        "description": "maps_mode = directions",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/contact/parse",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "contact",
+            "parse"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Ask - phone setting (Samsung)",
+      "request": {
+        "method": "POST",
+        "description": "maps_mode = directions",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"wifi kaise chalu karte hain\",\n  \"output_text_lang\": \"hinglish\",\n  \"device\": {\n    \"manufacturer\": \"samsung\",\n    \"model\": \"SM-A155F\",\n    \"android_version\": \"14\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/ask",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "ask"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Ask - Saathi lesson + video",
+      "request": {
+        "method": "POST",
+        "description": "maps_mode = directions",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"WhatsApp pe photo kaise bhejte hain?\",\n  \"output_text_lang\": \"en\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/ask",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "ask"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Ask - app how-to (video)",
+      "request": {
+        "method": "POST",
+        "description": "maps_mode = directions",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"WhatsApp pe kisi ko block kaise karte hain\",\n  \"output_text_lang\": \"hi\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/ask",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "ask"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Ask - money blocked",
+      "request": {
+        "method": "POST",
+        "description": "maps_mode = directions",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"UPI se paise kaise bhejte hain\",\n  \"output_text_lang\": \"hinglish\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/ask",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "ask"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Understand - phone setting",
+      "request": {
+        "method": "POST",
+        "description": "maps_mode = directions",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"wifi chalu kro\",\n  \"language\": \"hinglish\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/understand",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "understand"
+          ]
+        }
+      }
+    }
+  ],
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "X-API-Key",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{apiKey}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  }
+}

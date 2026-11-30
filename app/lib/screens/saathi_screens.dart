@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -5,6 +6,8 @@ import 'package:flutter/material.dart';
 import '../controllers/saathi_controller.dart';
 import '../config/round2_config.dart';
 import '../models/local_contact.dart';
+import '../services/contact_matcher.dart';
+import '../services/voice_form.dart';
 import '../strings_hi.dart';
 import '../theme/saathi_theme.dart';
 import '../widgets/example_chip.dart';
@@ -67,12 +70,23 @@ class ScreenBody extends StatelessWidget {
     super.key,
     required this.children,
     this.padding = const EdgeInsets.fromLTRB(20, 12, 20, 24),
+    this.form = false,
   });
   final List<Widget> children;
   final EdgeInsets padding;
+  /// Long forms (setup screens): a plain scrolling list, as tall as its content. The default
+  /// fill-the-screen layout measures children with IntrinsicHeight, which under-measures text
+  /// fields and dropdowns and overflows. No Spacer() in a form body.
+  final bool form;
 
   @override
   Widget build(BuildContext context) {
+    if (form) {
+      return SingleChildScrollView(
+        padding: padding,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+      );
+    }
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
         child: ConstrainedBox(
@@ -200,10 +214,22 @@ class ProfileSetupScreen extends StatefulWidget {
   State<ProfileSetupScreen> createState() => _ProfileSetupScreenState();
 }
 
-class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
+class _ProfileSetupScreenState extends State<ProfileSetupScreen> with _VoiceFormMixin<ProfileSetupScreen> {
   final _name = TextEditingController();
   final _age = TextEditingController();
   String _language = 'hinglish';
+
+  @override
+  SaathiController get c => widget.c;
+
+  @override
+  void initState() {
+    super.initState();
+    // Back from the contacts screen: keep what was already given.
+    _name.text = widget.c.setupName;
+    if (widget.c.setupAge > 0) _age.text = '${widget.c.setupAge}';
+    _language = widget.c.setupLanguage;
+  }
 
   @override
   void dispose() {
@@ -221,20 +247,61 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     widget.c.saveProfileDetails(name: _name.text, age: age, language: _language);
   }
 
+  /// Name -> age -> language -> read back -> "haan" continues, "nahi" starts again.
+  @override
+  Future<void> runVoiceForm() async {
+    final v = StringsHi.setupVoice;
+    var askedSomething = false;
+    // Only ask what is still empty (typed, or kept from before).
+    if (_name.text.trim().isEmpty) {
+      final nameAns = await askUntil(v.askName, v.askNameAgain, (x) => VoiceForm.cleanName(x) != null);
+      if (nameAns == null) return giveUp();
+      setState(() => _name.text = VoiceForm.cleanName(nameAns)!);
+      askedSomething = true;
+    }
+    if (VoiceForm.parseAge(_age.text) == null) {
+      final ageAns = await askUntil(v.askAge(_name.text), v.askAgeAgain, (x) => VoiceForm.parseAge(x) != null);
+      if (ageAns == null) return giveUp();
+      setState(() => _age.text = '${VoiceForm.parseAge(ageAns)}');
+      askedSomething = true;
+    }
+    if (askedSomething) {
+      final langAns = await askUntil(v.askLanguage, v.askLanguage, (x) => true);
+      if (langAns == null) return giveUp();
+      setState(() => _language = VoiceForm.parseLanguage(langAns));
+    }
+
+    final ok = await askYesNo(v.profileReadback(_name.text.trim(), VoiceForm.parseAge(_age.text)!, _language));
+    if (ok == null) return giveUp();
+    if (ok) {
+      _continue();
+    } else {
+      // "Nahi": clear and ask everything again.
+      setState(() {
+        _name.clear();
+        _age.clear();
+      });
+      restartVoiceForm();
+    }
+  }
+
   @override
   Widget build(BuildContext context) => ScreenBody(
+        form: true,
         children: [
-          SpeechCard(text: StringsHi.setup.title),
-          const Spacer(),
+          voiceFormHeader(StringsHi.setup.title),
+          const SizedBox(height: 24),
           Text(StringsHi.setup.namePrompt, style: st(20, weight: FontWeight.w600)),
           _gap,
-          _setupField(_name, StringsHi.setup.contactName, textCapitalization: TextCapitalization.words),
+          _setupField(_name, StringsHi.setup.contactName,
+              textCapitalization: TextCapitalization.words, onTap: c.stopVoiceForm),
           const SizedBox(height: 18),
           Text(StringsHi.setup.agePrompt, style: st(20, weight: FontWeight.w600)),
           _gap,
-          _setupField(_age, 'Umar', keyboardType: TextInputType.number),
+          _setupField(_age, 'Umar', keyboardType: TextInputType.number, onTap: c.stopVoiceForm),
           const SizedBox(height: 18),
           DropdownButtonFormField<String>(
+            key: ValueKey(_language),   // re-read initialValue when voice sets the language
             initialValue: _language,
             decoration: const InputDecoration(labelText: 'Bhasha'),
             items: const [
@@ -243,10 +310,120 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
             ],
             onChanged: (value) => setState(() => _language = value ?? 'hinglish'),
           ),
-          const Spacer(),
+          const SizedBox(height: 28),
           SaathiButton(label: StringsHi.setup.continueButton, icon: Icons.arrow_forward, onPressed: _continue),
         ],
       );
+}
+
+/// Fills a setup form by voice: Saathi asks each question, the answer goes into the field,
+/// the elder can still type at any time (tapping a field stops the questions).
+/// Starts by itself when the screen opens (hands-free), or with the "Bolkar bhariye" button.
+mixin _VoiceFormMixin<T extends StatefulWidget> on State<T> {
+  SaathiController get c;
+  bool voiceRunning = false;
+  bool _stopped = false;
+  bool _restart = false;
+
+  Future<void> runVoiceForm();
+
+  @override
+  void initState() {
+    super.initState();
+    if (Round2Config.handsFree && c.voiceFormAvailable) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => startVoiceForm());
+    }
+  }
+
+  Future<void> startVoiceForm() async {
+    if (voiceRunning || !mounted) return;
+    setState(() => voiceRunning = true);
+    _stopped = false;
+    _restart = false;
+    try {
+      await runVoiceForm();
+    } finally {
+      if (mounted) setState(() => voiceRunning = false);
+    }
+    if (_restart && mounted) unawaited(startVoiceForm());
+  }
+
+  void restartVoiceForm() => _restart = true;
+
+  /// Voice "peeche" / "wapas": go to the previous screen. false = this screen has none.
+  bool onVoiceBack() => false;
+
+  static bool _saysBack(String text) => RegExp(r'(peeche|piche|pichhe|wapas|vapas)')
+      .hasMatch(ContactMatcher.toRoman(text).toLowerCase());
+
+  /// Ask; re-ask once with [retry] if the answer is empty or not [ok]. null = stopped / no luck.
+  Future<String?> askUntil(String question, String retry, bool Function(String) ok) async {
+    for (var attempt = 0; attempt < 2; attempt++) {
+      final answer = await c.askByVoice(attempt == 0 ? question : retry);
+      if (!mounted || answer == null) {
+        _stopped = true;
+        return null;
+      }
+      if (SaathiController.isStopCommand(answer)) {
+        // "ruko" / "bas": stop the questions. "peeche" / "wapas": previous screen, if any.
+        _stopped = true;
+        if (_saysBack(answer) && onVoiceBack()) return null;
+        unawaited(c.sayOnForm(StringsHi.setupVoice.stoppedTyping));
+        return null;
+      }
+      if (answer.isNotEmpty && ok(answer)) return answer;
+    }
+    return null;
+  }
+
+  /// true = haan, false = nahi / badlo, null = stopped or unclear twice.
+  Future<bool?> askYesNo(String question) async {
+    final a = await askUntil(question, StringsHi.setupVoice.sayYesNo,
+        (x) => SaathiController.parseConfirmAnswer(x) != null);
+    if (a == null) return null;
+    return SaathiController.parseConfirmAnswer(a) == ConfirmAnswer.yes;
+  }
+
+  /// No usable answer: say the form can be typed (unless the elder stopped it themselves).
+  void giveUp() {
+    if (_stopped || !mounted) return;
+    unawaited(c.sayOnForm(StringsHi.setupVoice.typeInstead));
+  }
+
+  void stopVoice() {
+    _stopped = true;
+    c.stopVoiceForm();
+  }
+
+  /// Stop the questions without the "ruk gaya" line (the caller says something else).
+  void stopVoiceSilently() {
+    _stopped = true;
+  }
+
+  /// What Saathi is asking + what it heard + start/stop button.
+  Widget voiceFormHeader(String title) {
+    final asking = c.voiceFormPrompt;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SpeechCard(text: asking ?? title, isActiveVoice: voiceRunning),
+        if (voiceRunning && c.transcript.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text('"${c.transcript}"', textAlign: TextAlign.center,
+              style: st(17, weight: FontWeight.w600, color: SaathiColors.sky, height: 1.3)),
+        ],
+        if (c.voiceFormAvailable) ...[
+          const SizedBox(height: 10),
+          SaathiButton(
+            label: voiceRunning ? StringsHi.setupVoice.typeButton : StringsHi.setupVoice.fillByVoiceButton,
+            icon: voiceRunning ? Icons.keyboard_rounded : Icons.mic_rounded,
+            onPressed: voiceRunning ? stopVoice : startVoiceForm,
+            variant: SaathiButtonVariant.outlined,
+          ),
+        ],
+      ],
+    );
+  }
 }
 
 class ContactSetupScreen extends StatefulWidget {
@@ -257,8 +434,13 @@ class ContactSetupScreen extends StatefulWidget {
   State<ContactSetupScreen> createState() => _ContactSetupScreenState();
 }
 
-class _ContactSetupScreenState extends State<ContactSetupScreen> {
+class _ContactSetupScreenState extends State<ContactSetupScreen> with _VoiceFormMixin<ContactSetupScreen> {
+  /// Card 1: money decisions (required). Card 2: family (required). More cards: optional.
   final List<_ContactDraft> _drafts = [_ContactDraft('authoritative'), _ContactDraft('family')];
+  static const _required = 2;
+
+  @override
+  SaathiController get c => widget.c;
 
   @override
   void dispose() {
@@ -268,48 +450,144 @@ class _ContactSetupScreenState extends State<ContactSetupScreen> {
     super.dispose();
   }
 
-  String? _phone(String raw) {
-    var digits = raw.replaceAll(RegExp(r'[^0-9+]'), '');
-    if (digits.startsWith('+')) return RegExp(r'^\+[1-9]\d{7,14}$').hasMatch(digits) ? digits : null;
-    if (digits.startsWith('91') && digits.length == 12) digits = digits.substring(2);
-    if (digits.length == 10) return '+91$digits';
-    return null;
+  @override
+  bool onVoiceBack() {
+    c.backToProfileSetup();
+    return true;
   }
 
   Future<void> _save() async {
+    c.stopVoiceForm();
     final contacts = <LocalContact>[];
     for (var i = 0; i < _drafts.length; i++) {
       final draft = _drafts[i];
-      final name = draft.name.text.trim();
-      final relation = draft.relation.text.trim();
-      final phone = _phone(draft.phone.text);
-      if (name.isEmpty || relation.isEmpty || phone == null) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(StringsHi.setup.validation)));
+      if (i >= _required && draft.isEmpty) continue; // optional and left empty
+      if (!draft.isComplete) {
+        final msg = switch (i) {
+          0 => StringsHi.setup.missingMoney,
+          1 => StringsHi.setup.missingFamily,
+          _ => StringsHi.setup.validation,
+        };
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+        unawaited(c.sayOnForm(msg));
         return;
       }
       contacts.add(LocalContact(
         id: 'contact-${DateTime.now().microsecondsSinceEpoch}-$i',
-        name: name,
-        relation: relation,
-        phoneE164: phone,
+        name: draft.name.text.trim(),
+        relation: draft.relation.text.trim(),
+        phoneE164: VoiceForm.parsePhone(draft.phone.text)!,
         role: draft.role,
       ));
-    }
-    if (!contacts.any((contact) => contact.role == 'authoritative') ||
-        !contacts.any((contact) => contact.role == 'family')) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ek mukhya aur ek parivar contact jodiye.')));
-      return;
     }
     await widget.c.saveContacts(contacts);
   }
 
+  /// Intro once, then each contact one question at a time (name -> number -> relation ->
+  /// read-back). After the two required ones: "aur jodna hai?" -> another one, or save.
+  @override
+  Future<void> runVoiceForm() async {
+    if (_drafts.every((d) => d.isEmpty)) {
+      await c.sayOnForm(StringsHi.setupVoice.contactsIntro);
+      if (!mounted || _stopped) return;
+    }
+    var i = _drafts.indexWhere((d) => !d.isComplete && !(d.isEmpty && _drafts.indexOf(d) >= _required));
+    if (i < 0) i = _drafts.length;
+    while (mounted) {
+      if (i >= _drafts.length) {
+        final more = await askYesNo(StringsHi.setupVoice.askMore);
+        if (more == null) return giveUp();
+        if (!more) {
+          await _save();
+          return;
+        }
+        setState(() => _drafts.add(_ContactDraft('family')));
+      }
+      final ok = await _fillContact(_drafts[i], i + 1);
+      if (ok == null) return giveUp();
+      if (ok) {
+        i++;
+      } else {
+        setState(_drafts[i].clear); // "nahi" on the read-back: this contact again
+      }
+    }
+  }
+
+  /// One question at a time; fields already filled are not asked again.
+  /// true = confirmed, false = "nahi", null = stopped / no luck.
+  Future<bool?> _fillContact(_ContactDraft d, int n) async {
+    final v = StringsHi.setupVoice;
+    String? relation = d.relation.text.trim().isEmpty ? null : d.relation.text.trim();
+
+    var name = d.name.text.trim();
+    if (name.isEmpty) {
+      final a = await askUntil(v.askContactName(n), v.askContactNameAgain, (x) => VoiceForm.cleanName(x) != null);
+      if (a == null) return null;
+      final got = VoiceForm.cleanName(a)!;
+      final rel = VoiceForm.relationIn(a); // "Rahul, mera beta" -> relation too
+      name = got;
+      relation ??= rel;
+      setState(() {
+        d.name.text = got;
+        if (rel != null && d.relation.text.trim().isEmpty) d.relation.text = rel;
+      });
+    }
+
+    var phone = VoiceForm.parsePhone(d.phone.text);
+    for (var attempt = 0; phone == null && attempt < 2; attempt++) {
+      final a = await c.askByVoice(attempt == 0 ? v.askPhone(name) : v.askPhoneAgain);
+      if (!mounted || a == null) {
+        stopVoiceSilently(); // stopped by a tap: no "koi baat nahi" line
+        return null;
+      }
+      if (SaathiController.isStopCommand(a)) {
+        _stopByVoiceHere(a);
+        return null;
+      }
+      if (a.isEmpty) continue;
+      phone = (await c.parseContactSpeech(a)).phone;
+    }
+    final gotPhone = phone;
+    if (gotPhone == null) return null;
+    setState(() => d.phone.text = gotPhone);
+
+    if (relation == null) {
+      final a = await askUntil(v.askRelation(name), v.askRelationAgain, (x) => VoiceForm.cleanRelation(x) != null);
+      if (a == null) return null;
+      final got = VoiceForm.cleanRelation(a)!;
+      relation = got;
+      setState(() => d.relation.text = got);
+    }
+
+    return askYesNo(v.contactReadback(name, relation, VoiceForm.speakablePhone(gotPhone)));
+  }
+
+  void _stopByVoiceHere(String said) {
+    stopVoiceSilently();
+    if (RegExp(r'(peeche|piche|pichhe|wapas|vapas)').hasMatch(ContactMatcher.toRoman(said).toLowerCase())) {
+      onVoiceBack();
+    } else {
+      unawaited(c.sayOnForm(StringsHi.setupVoice.stoppedTyping));
+    }
+  }
+
   @override
   Widget build(BuildContext context) => ScreenBody(
+        form: true,
         children: [
-          SpeechCard(text: StringsHi.setup.contactTitle),
+          voiceFormHeader(StringsHi.setup.contactTitle),
           const SizedBox(height: 14),
           for (var i = 0; i < _drafts.length; i++) ...[
-            _ContactFields(draft: _drafts[i], index: i + 1),
+            _ContactFields(
+              draft: _drafts[i],
+              title: switch (i) {
+                0 => StringsHi.setup.moneyCardTitle,
+                1 => StringsHi.setup.familyCardTitle,
+                _ => StringsHi.setup.extraCardTitle,
+              },
+              hint: i == 0 ? StringsHi.setup.moneyCardHint : null,
+              onTap: c.stopVoiceForm,
+            ),
             const SizedBox(height: 10),
           ],
           TextButton.icon(
@@ -317,18 +595,36 @@ class _ContactSetupScreenState extends State<ContactSetupScreen> {
             icon: const Icon(Icons.person_add_alt_1_rounded),
             label: Text(StringsHi.setup.addContact),
           ),
-          const Spacer(),
+          const SizedBox(height: 16),
           SaathiButton(label: StringsHi.setup.startButton, icon: Icons.check_rounded, onPressed: _save),
+          _gap,
+          SaathiButton(
+            label: StringsHi.setup.backButton,
+            icon: Icons.arrow_back_rounded,
+            onPressed: c.backToProfileSetup,
+            variant: SaathiButtonVariant.outlined,
+          ),
         ],
       );
 }
 
 class _ContactDraft {
   _ContactDraft(this.role);
-  String role;
+  /// Fixed by the card's place: 'authoritative' (money decisions) or 'family'.
+  final String role;
   final name = TextEditingController();
   final relation = TextEditingController();
   final phone = TextEditingController();
+
+  bool get isEmpty => name.text.trim().isEmpty && relation.text.trim().isEmpty && phone.text.trim().isEmpty;
+  bool get isComplete =>
+      name.text.trim().isNotEmpty && relation.text.trim().isNotEmpty && VoiceForm.parsePhone(phone.text) != null;
+
+  void clear() {
+    name.clear();
+    relation.clear();
+    phone.clear();
+  }
 
   void dispose() {
     name.dispose();
@@ -337,33 +633,24 @@ class _ContactDraft {
   }
 }
 
-class _ContactFields extends StatefulWidget {
-  const _ContactFields({required this.draft, required this.index});
+class _ContactFields extends StatelessWidget {
+  const _ContactFields({required this.draft, required this.title, this.hint, this.onTap});
   final _ContactDraft draft;
-  final int index;
+  final String title;
+  final String? hint;
+  final VoidCallback? onTap;
 
-  @override
-  State<_ContactFields> createState() => _ContactFieldsState();
-}
-
-class _ContactFieldsState extends State<_ContactFields> {
   @override
   Widget build(BuildContext context) => _glassCard(
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Contact ${widget.index}', style: st(17, weight: FontWeight.w600)),
-            DropdownButtonFormField<String>(
-              initialValue: widget.draft.role,
-              decoration: InputDecoration(labelText: StringsHi.setup.family),
-              items: const [
-                DropdownMenuItem(value: 'authoritative', child: Text('Mukhya faisla lene wale')),
-                DropdownMenuItem(value: 'family', child: Text('Parivar ka sadasya')),
-              ],
-              onChanged: (value) => setState(() => widget.draft.role = value ?? 'family'),
-            ),
-            _setupField(widget.draft.name, StringsHi.setup.contactName, textCapitalization: TextCapitalization.words),
-            _setupField(widget.draft.relation, StringsHi.setup.relation),
-            _setupField(widget.draft.phone, StringsHi.setup.phone, keyboardType: TextInputType.phone),
+            Text(title, style: st(17, weight: FontWeight.w700)),
+            if (hint != null) Text(hint!, style: st(14, color: SaathiColors.white.op(0.75), height: 1.3)),
+            _setupField(draft.name, StringsHi.setup.contactName,
+                textCapitalization: TextCapitalization.words, onTap: onTap),
+            _setupField(draft.phone, StringsHi.setup.phone, keyboardType: TextInputType.phone, onTap: onTap),
+            _setupField(draft.relation, StringsHi.setup.relation, onTap: onTap),
           ],
         ),
       );
@@ -374,10 +661,12 @@ Widget _setupField(
   String label, {
   TextInputType keyboardType = TextInputType.text,
   TextCapitalization textCapitalization = TextCapitalization.none,
+  VoidCallback? onTap,
 }) => Padding(
       padding: const EdgeInsets.only(top: 8),
       child: TextField(
         controller: controller,
+        onTap: onTap,   // typing stops the voice questions
         keyboardType: keyboardType,
         textCapitalization: textCapitalization,
         style: st(18),
@@ -397,6 +686,11 @@ class HomeScreen extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
       children: [
         SpeechCard(text: c.greeting),
+        if (c.homeWaiting) ...[
+          const SizedBox(height: 10),
+          Text(StringsHi.home.waitingHint, textAlign: TextAlign.center,
+              style: st(16, weight: FontWeight.w600, color: SaathiColors.sky, height: 1.3)),
+        ],
         const Spacer(),
         if (c.contactChoices.isNotEmpty) ...[
           for (final contact in c.contactChoices)
@@ -552,13 +846,34 @@ class ConfirmScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isMessage = c.confirmAction == ConfirmAction.message;
+    final isLink = c.confirmAction == ConfirmAction.link;
     final contact = c.confirmContact;
-    final question = isMessage
-        ? StringsHi.confirm.messageQuestion(contact?.name ?? '', c.confirmMessage)
-        : StringsHi.confirm.callQuestion(contact?.name ?? '');
+    final question = isLink
+        ? StringsHi.confirm.linkQuestion(c.confirmLinkKind, c.confirmQuery)
+        : isMessage
+            ? StringsHi.confirm.messageQuestion(contact?.name ?? '', c.confirmMessage)
+            : StringsHi.confirm.callQuestion(contact?.name ?? '');
+    final icon = isLink
+        ? switch (c.confirmLinkKind) {
+            'youtube' => Icons.play_circle_fill_rounded,
+            'maps' => Icons.map_rounded,
+            _ => Icons.search_rounded,
+          }
+        : isMessage
+            ? Icons.sms_rounded
+            : Icons.call_rounded;
+    final label = isLink
+        ? StringsHi.confirm.linkLabel(c.confirmLinkKind)
+        : isMessage
+            ? StringsHi.confirm.messageLabel
+            : StringsHi.confirm.callLabel;
+    final value = isLink ? c.confirmQuery : (isMessage ? c.confirmMessage : (contact?.name ?? ''));
     return ScreenBody(
       children: [
         SpeechCard(text: question, isActiveVoice: true),
+        const SizedBox(height: 10),
+        Text(StringsHi.confirm.voiceHint, textAlign: TextAlign.center,
+            style: st(16, weight: FontWeight.w600, color: SaathiColors.sky, height: 1.3)),
         const Spacer(),
         _glassCard(
           child: Row(
@@ -572,18 +887,16 @@ class ConfirmScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: SaathiColors.white.op(0.2)),
                 ),
-                  child: Icon(isMessage ? Icons.sms_rounded : Icons.call_rounded,
-                      size: 28, color: SaathiColors.sky),
+                  child: Icon(icon, size: 28, color: SaathiColors.sky),
               ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(isMessage ? StringsHi.confirm.messageLabel : StringsHi.confirm.callLabel,
+                    Text(label,
                         style: st(15, weight: FontWeight.w600, color: SaathiColors.sky, height: 1.3)),
-                    Text(isMessage ? c.confirmMessage : (contact?.name ?? ''),
-                        style: st(21, weight: FontWeight.w700, height: 1.3)),
+                    Text(value, style: st(21, weight: FontWeight.w700, height: 1.3)),
                   ],
                 ),
               ),
@@ -734,11 +1047,27 @@ class LessonStepScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 14),
+        if (c.lessonTitle != null) ...[
+          Text(c.lessonTitle!, textAlign: TextAlign.center,
+              style: st(19, weight: FontWeight.w700, color: SaathiColors.sky, height: 1.3)),
+          const SizedBox(height: 10),
+        ],
         SpeechCard(text: step.instruction, isActiveVoice: true),
+        const SizedBox(height: 10),
+        Text(StringsHi.lesson.voiceHint, textAlign: TextAlign.center,
+            style: st(16, weight: FontWeight.w600, color: SaathiColors.sky, height: 1.3)),
         const Spacer(),
-        PhoneStepMockup(step: step),
+        if (step.showMockup) PhoneStepMockup(step: step),
         const Spacer(),
         const SizedBox(height: 14),
+        if (c.lessonHasVideo) ...[
+          SaathiButton(
+            label: StringsHi.lesson.videoButton,
+            icon: Icons.play_circle_fill_rounded,
+            onPressed: () => c.openLessonVideo(),
+          ),
+          _gap,
+        ],
         SaathiButton(
           label: StringsHi.lesson.nextButton,
           icon: Icons.arrow_forward_rounded,
@@ -830,6 +1159,8 @@ class LessonDoneScreen extends StatelessWidget {
             ),
           ),
         ),
+        Text(StringsHi.lessonDone.voiceHint, textAlign: TextAlign.center,
+            style: st(16, weight: FontWeight.w600, color: SaathiColors.sky, height: 1.3)),
         const Spacer(),
         if (!returned)
           SaathiButton(

@@ -19,6 +19,8 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # In-memory SharedPreferencesAsync for tests (test/profile_store_test.dart).
+  shared_preferences_platform_interface: ^2.4.0
   flutter_lints: ^4.0.0
 
 flutter:

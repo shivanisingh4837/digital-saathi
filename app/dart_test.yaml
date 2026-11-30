@@ -1,0 +1,6 @@
+# Test tags. `live` = calls the hosted backend (needs --dart-define=API_KEY=...).
+#   flutter test --exclude-tags live      # offline only
+#   flutter test --tags live --dart-define=API_KEY=$(cat ../.secrets/api_keys)
+tags:
+  live:
+    timeout: 60s

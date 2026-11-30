@@ -1,0 +1,203 @@
+# /api/ask lessons.
+#
+# saathi:  how to do it WITH SAATHI (fixed, reviewed steps, every phone the same) plus, when it
+#          helps, the official app video. Titles/steps in every language of data/languages.yaml.
+# app_howtos: things Saathi cannot do itself: only the official video from the app's own channel.
+#
+# examples: questions used by the sentence-transformer to match a question to a lesson.
+# keywords: fallback when the model is not loaded (longer phrases count more).
+# video:    channel = the app's OFFICIAL YouTube handle (checked by scripts/resolve_videos.py),
+#           query = what to look for on that channel, video_id = filled in by that script after a
+#           person checked the video. No video_id -> live search (YOUTUBE_API_KEY) -> channel search link.
+
+saathi:
+  - id: send_message
+    keywords: [message, msg, likh, sandesh, whatsapp message]   # "whatsapp" alone is the app, not the action
+    examples:
+      - "WhatsApp pe message kaise bhejte hain"
+      - "message kaise bheju"
+      - "kisi ko sandesh kaise bhejte hain"
+      - "मैसेज कैसे भेजते हैं"
+    video: {channel: "@WhatsApp", query: "how to send a message"}
+    title: {hinglish: "WhatsApp pe message bhejna", en: "Sending a WhatsApp message", hi: "व्हाट्सऐप पर मैसेज भेजना"}
+    steps:
+      hinglish:
+        - "Saathi se boliye: Priya ko bolo ki, aur phir apna message."
+        - "Saathi aapka message padh kar sunayega. Sahi ho to Haan boliye."
+        - "WhatsApp khulega, message likha hua hoga."
+        - "Neeche hara teer wala button dabaiye. Message chala jayega."
+      en:
+        - "Tell Saathi: Tell Priya that, and then your message."
+        - "Saathi will read your message back. If it is right, say Yes."
+        - "WhatsApp will open with the message already typed."
+        - "Tap the green arrow button at the bottom. The message will be sent."
+      hi:
+        - "साथी से बोलिए: प्रिया को बोलो कि, और फिर अपना मैसेज।"
+        - "साथी आपका मैसेज पढ़कर सुनाएगा। सही हो तो हाँ बोलिए।"
+        - "व्हाट्सऐप खुलेगा, मैसेज लिखा हुआ होगा।"
+        - "नीचे हरे तीर वाला बटन दबाइए। मैसेज चला जाएगा।"
+
+  - id: send_photo
+    keywords: [photo, foto, tasveer, tasvir, pic, photo message]
+    examples:
+      - "WhatsApp pe photo kaise bhejte hain"
+      - "tasveer kaise bheju"
+      - "beti ko photo kaise bhejun"
+      - "फोटो कैसे भेजते हैं"
+    video: {channel: "@WhatsApp", query: "how to send photos"}
+    title: {hinglish: "Photo bhejna", en: "Sending a photo", hi: "फोटो भेजना"}
+    steps:
+      hinglish:
+        - "Saathi se boliye: Priya ko photo bhejo."
+        - "Saathi aapki photos dikhayega. Jo photo bhejni hai, us par dabaiye."
+        - "Haan boliye."
+        - "WhatsApp khulega, photo lagi hogi. Hara teer wala button dabaiye."
+      en:
+        - "Tell Saathi: Send a photo to Priya."
+        - "Saathi will show your photos. Tap the photo you want to send."
+        - "Say Yes."
+        - "WhatsApp will open with the photo attached. Tap the green arrow button."
+      hi:
+        - "साथी से बोलिए: प्रिया को फोटो भेजो।"
+        - "साथी आपकी फोटो दिखाएगा। जो फोटो भेजनी है, उस पर दबाइए।"
+        - "हाँ बोलिए।"
+        - "व्हाट्सऐप खुलेगा, फोटो लगी होगी। हरे तीर वाला बटन दबाइए।"
+
+  - id: send_voice
+    keywords: [voice, recording, record, voice message, voice note, awaaz message, awaaz bhej, awaaz bhejni,
+               awaaz record, bolkar message]
+    examples:
+      - "voice message kaise bhejte hain"
+      - "awaaz record karke kaise bheju"
+      - "bolkar message kaise bhejte hain"
+      - "वॉइस मैसेज कैसे भेजते हैं"
+    video: {channel: "@WhatsApp", query: "how to send a voice message"}
+    title: {hinglish: "Voice note bhejna", en: "Sending a voice note", hi: "वॉइस नोट भेजना"}
+    steps:
+      hinglish:
+        - "Saathi se boliye: Priya ko voice note bhejo."
+        - "Bolna shuru kijiye. Ho jaye to Ruko boliye."
+        - "Haan boliye."
+        - "WhatsApp khulega. Hara teer wala button dabaiye."
+      en:
+        - "Tell Saathi: Send a voice note to Priya."
+        - "Start speaking. When you are done, say Stop."
+        - "Say Yes."
+        - "WhatsApp will open. Tap the green arrow button."
+      hi:
+        - "साथी से बोलिए: प्रिया को वॉइस नोट भेजो।"
+        - "बोलना शुरू कीजिए। हो जाए तो रुको बोलिए।"
+        - "हाँ बोलिए।"
+        - "व्हाट्सऐप खुलेगा। हरे तीर वाला बटन दबाइए।"
+
+  - id: call
+    keywords: [call, phone, kol, phone karna, phone lagana, call karna]
+    examples:
+      - "phone kaise lagate hain"
+      - "kisi ko call kaise karte hain"
+      - "beta ko phone kaise karun"
+      - "फोन कैसे लगाते हैं"
+    video: null
+    title: {hinglish: "Phone karna", en: "Making a phone call", hi: "फोन करना"}
+    steps:
+      hinglish:
+        - "Saathi se boliye: Rahul ko call karo."
+        - "Haan boliye. Phone lagne lagega."
+        - "Baat khatam ho jaye to laal button dabaiye."
+      en:
+        - "Tell Saathi: Call Rahul."
+        - "Say Yes. The call will start."
+        - "When you finish talking, tap the red button."
+      hi:
+        - "साथी से बोलिए: राहुल को कॉल करो।"
+        - "हाँ बोलिए। फोन लगने लगेगा।"
+        - "बात खत्म हो जाए तो लाल बटन दबाइए।"
+
+  - id: video_call
+    keywords: [video call, video calling, chehra dekh]
+    examples:
+      - "video call kaise karte hain"
+      - "video pe baat kaise karte hain"
+      - "beti ko video call kaise karun"
+      - "वीडियो कॉल कैसे करते हैं"
+    video: {channel: "@WhatsApp", query: "how to make a video call"}
+    title: {hinglish: "Video call karna", en: "Making a video call", hi: "वीडियो कॉल करना"}
+    steps:
+      hinglish:
+        - "Saathi se boliye: Priya ko video call karo."
+        - "Haan boliye. Priya ki WhatsApp chat khulegi."
+        - "Upar camera wala button dabaiye. Video call lag jayegi."
+        - "Baat khatam ho jaye to laal button dabaiye."
+      en:
+        - "Tell Saathi: Video call Priya."
+        - "Say Yes. Priya's WhatsApp chat will open."
+        - "Tap the camera button at the top. The video call will start."
+        - "When you finish talking, tap the red button."
+      hi:
+        - "साथी से बोलिए: प्रिया को वीडियो कॉल करो।"
+        - "हाँ बोलिए। प्रिया की व्हाट्सऐप चैट खुलेगी।"
+        - "ऊपर कैमरा वाला बटन दबाइए। वीडियो कॉल लग जाएगी।"
+        - "बात खत्म हो जाए तो लाल बटन दबाइए।"
+
+  - id: youtube
+    keywords: [youtube, gaana, gaane, bhajan, song, video dekh, video chala]
+    examples:
+      - "YouTube pe bhajan kaise lagate hain"
+      - "gaane kaise sunte hain"
+      - "video kaise chalate hain"
+      - "यूट्यूब कैसे चलाते हैं"
+    video: null
+    title: {hinglish: "YouTube pe gaana ya bhajan lagana", en: "Playing a song or bhajan on YouTube", hi: "यूट्यूब पर गाना या भजन लगाना"}
+    steps:
+      hinglish:
+        - "Saathi se boliye: bhajan lagao, ya jo gaana sunna ho."
+        - "Haan boliye. YouTube khulega."
+        - "Jo video chalana hai, us par dabaiye."
+        - "Band karne ke liye phone ka peeche wala button dabaiye."
+      en:
+        - "Tell Saathi: Play bhajans, or the song you want to hear."
+        - "Say Yes. YouTube will open."
+        - "Tap the video you want to play."
+        - "To stop, press the phone's back button."
+      hi:
+        - "साथी से बोलिए: भजन लगाओ, या जो गाना सुनना हो।"
+        - "हाँ बोलिए। यूट्यूब खुलेगा।"
+        - "जो वीडियो चलाना है, उस पर दबाइए।"
+        - "बंद करने के लिए फोन का पीछे वाला बटन दबाइए।"
+
+app_howtos:
+  - id: whatsapp_status
+    keywords: [status, status lagana, status dalna, status kaise]
+    examples:
+      - "WhatsApp status kaise lagate hain"
+      - "status pe photo kaise daalte hain"
+      - "स्टेटस कैसे लगाते हैं"
+    video: {channel: "@WhatsApp", query: "how to post a status update"}
+    title: {hinglish: "WhatsApp status lagana", en: "Posting a WhatsApp status", hi: "व्हाट्सऐप स्टेटस लगाना"}
+
+  - id: whatsapp_block
+    keywords: [block, block karna, block kaise, unblock]
+    examples:
+      - "WhatsApp pe kisi ko block kaise karte hain"
+      - "anjaan number ko block kaise karun"
+      - "ब्लॉक कैसे करते हैं"
+    video: {channel: "@WhatsApp", query: "how to block a contact"}
+    title: {hinglish: "WhatsApp pe block karna", en: "Blocking someone on WhatsApp", hi: "व्हाट्सऐप पर ब्लॉक करना"}
+
+  - id: whatsapp_group
+    keywords: [group, group banana, group kaise, group mein]
+    examples:
+      - "WhatsApp group kaise banate hain"
+      - "parivaar ka group kaise banaun"
+      - "ग्रुप कैसे बनाते हैं"
+    video: {channel: "@WhatsApp", query: "how to create a group"}
+    title: {hinglish: "WhatsApp group banana", en: "Creating a WhatsApp group", hi: "व्हाट्सऐप ग्रुप बनाना"}
+
+  - id: whatsapp_location
+    keywords: [location, location bhejna, live location, lokeshan]
+    examples:
+      - "WhatsApp pe location kaise bhejte hain"
+      - "apni location kaise bheju"
+      - "लोकेशन कैसे भेजते हैं"
+    video: {channel: "@WhatsApp", query: "how to share live location"}
+    title: {hinglish: "WhatsApp pe location bhejna", en: "Sending your location on WhatsApp", hi: "व्हाट्सऐप पर लोकेशन भेजना"}

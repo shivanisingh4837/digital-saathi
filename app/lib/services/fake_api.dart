@@ -6,6 +6,7 @@ class FakeSaathiApi implements SaathiApi {
   Future<IntentResult> understand(
     String text, {
     LocalContact? matchedContact,
+    String? contactPhrase,
     required String language,
     required String platform,
   }) async {
@@ -14,6 +15,31 @@ class FakeSaathiApi implements SaathiApi {
     if (['paise', 'rupaye', 'upi', 'paytm', 'otp', 'pin', 'bank', 'balance']
         .any(lower.contains)) {
       return const MoneyBlocked(suggestAlert: true);
+    }
+    if (['bhajan', 'gaane', 'gaana', 'youtube'].any(lower.contains)) {
+      return OpenLinkConfirm(
+        kind: 'youtube',
+        query: text,
+        url: Uri.https('www.youtube.com', '/results', {'search_query': text}),
+      );
+    }
+    if (lower.contains('wifi') || lower.contains('wi-fi')) {
+      return const ApiLesson(
+        kind: 'phone_setting',
+        task: 'wifi',
+        title: 'Wi-Fi chalu karna',
+        steps: ['Screen ko upar se neeche kheenchiye.', 'Wi-Fi wale button ko dabaiye.'],
+        openSettings: 'android.settings.panel.action.WIFI',
+      );
+    }
+    if (lower.contains('photo') && lower.contains('kaise')) {
+      return const ApiLesson(
+        kind: 'saathi_lesson',
+        task: 'send_photo',
+        title: 'Photo bhejna',
+        steps: ['Saathi se boliye: Priya ko photo bhejo.', 'Jo photo bhejni hai, us par dabaiye.'],
+        videoUrl: 'https://www.youtube.com/@WhatsApp/search?query=how%20to%20send%20photos',
+      );
     }
     if (lower.contains('sikhao') || lower.contains('kaise')) return const TeachLesson('send_message');
     if (lower.contains('call')) {

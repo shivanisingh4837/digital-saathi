@@ -1,20 +1,174 @@
-learn_words:
-  - sikhao
-  - sikha do
-  - sikhna
-  - seekhna
-  - kaise
-  - batao kaise
-  - how to
-call_words:
-  - call
-  - phone karo
-  - phone lagao
-  - dial karo
-  - baat karvao
-message_words:
-  - message
-  - sms
-  - text bhejo
-  - bolo
-  - likho
+# Words used to understand spoken commands. All words are lowercase Roman Hinglish.
+# Devanagari input is transliterated to Roman before matching, so you only add Roman forms here.
+
+# Different spellings that should be treated as one word.
+spelling_variants:
+  msg: message
+  massage: message
+  messej: message
+  mesej: message
+  maisej: message
+  mesage: message
+  fon: phone
+  phon: phone
+  nanbar: number
+  nambar: number
+  avaj: awaaz
+  avaz: awaaz
+  awaz: awaaz
+  aawaz: awaaz
+  yutyub: youtube
+  padhakar: padhkar
+  padhake: padh
+  tasvir: tasveer
+  fone: phone
+  kol: call
+  whatsap: whatsapp
+  watsapp: whatsapp
+  vatsap: whatsapp
+  vatsapp: whatsapp
+  vidio: video
+  vidiyo: video
+  vediyo: video
+  yutub: youtube
+  yutube: youtube
+  utube: youtube
+  gugal: google
+  googal: google
+  foto: photo
+  fotu: photo
+  # short spellings people type and STT produces ("btao" for "batao")
+  btao: batao
+  bataao: batao
+  btaao: batao
+  bta: bata
+  dikao: dikhao
+  dkhao: dikhao
+  chlao: chalao
+  chalaao: chalao
+  lgao: lagao
+  lagaao: lagao
+  sunaao: sunao
+  snao: sunao
+  bjo: bhejo
+  mosam: mausam
+  mousam: mausam
+  mausum: mausam
+  # chat-style short forms ("krna h" = "karna hai")
+  krna: karna
+  krni: karni
+  krne: karne
+  kr: kar
+  kro: karo
+  krdo: kardo
+  krke: karke
+  h: hai
+  hn: hain
+  nhi: nahi
+  nahin: nahi
+  ni: nahi
+  jdo: jodo
+  sev: save
+  seve: save
+  ad: add
+
+# Word that replaces the contact before the sentence transformer reads the sentence.
+# Example sentences use {contact} in the same place (data/intent_examples.yaml).
+contact_placeholder: vyakti
+
+# Intent rules, checked top to bottom. First match wins.
+# The same intent can appear twice: strong phrases early, weak ones later.
+intents:
+  - intent: message          # strong: "X ko bolo ki ..." always means a message
+    phrases: [bolo ki, bol do ki, batao ki, bata do ki, likho ki, likh do ki, keh do ki, kehna ki,
+              kaho ki, message bhejo ki, message karo ki, message kar do ki, bolna ki, batana ki]
+  - intent: scam_check
+    phrases: [sahi hai kya, sahi hai, asli hai, fraud, dhokha, scam, fake hai, farzi, check karo,
+              bharosa kar, theek hai kya ye message, ye message sahi]
+  - intent: read_aloud
+    phrases: [padh ke sunao, padhkar sunao, padh kar sunao, padh do, padho, message sunao,
+              sunao kya likha, kya likha hai, read karo]
+  - intent: add_contact
+    phrases: [number jodo, number jod do, number save, contact jodo, contact save, naya number,
+              naya contact, number add, number likh lo, number likho, ka number jodo,
+              contact add, add contact, contact bana, contact banao, contact jodna, number jodna,
+              add number, save number, save contact]
+  - intent: how_to
+    phrases: [kaise karte, kaise bhejte, kaise kare, kaise karu, kaise karun, kaise lagate,
+              kaise chalate, kaise hota, sikhao, sikha do, kaise bheju, kaise lagaun]
+  - intent: send_photo
+    phrases: [photo bhejo, photo bhej do, tasveer bhejo, pic bhejo, photo send, photo bhejni,
+              photo bhejna, tasvir bhejo]
+  - intent: send_voice
+    phrases: [voice note, voice message, awaaz bhejo, aawaz bhejo, awaz bhejo, recording bhejo,
+              bol ke bhejo]
+  - intent: video_call
+    phrases: [video call, video kol, video pe baat, video par baat]
+  - intent: call
+    phrases: [call karo, call kar do, call lagao, phone karo, phone lagao, phone kar do, phone milao,
+              baat karao, baat karwao, call milao, call]
+  - intent: maps
+    phrases: [rasta, raasta, kitni door, kitna door, kahan hai, kaha hai, le chalo, map, maps,
+              direction, pahunchna, kaise jaun, kaise jaaun]
+  - intent: youtube
+    phrases: [youtube, gaana, gaane, gana, gane, bhajan, kirtan, aarti, song, songs, video lagao,
+              video chalao, film, picture lagao]
+  - intent: search           # strong: clear search words, checked before weak "batao"
+    phrases: [google, search, dhundo, dhoondo, pata karo, mausam, weather, khabar, news, samachar,
+              barish, baarish, taapmaan, tapman, temperature, bhaav, bhav, daam]
+  - intent: message          # weak: any other message wording
+    phrases: [message, whatsapp, bolo, bol do, batao, bata do, likho, likh do, keh do, sandesh,
+              kehna, bhejo]
+  - intent: search           # weak
+    phrases: [kya hai, kaun hai, batao]
+
+# Intents the model may only pick when one of these words is in the sentence.
+# You cannot send a photo without saying "photo": if the model picks send_photo for
+# "dawai ka time ho gaya", the pick is dropped and the next best intent is used.
+intent_required_words:
+  send_photo: [photo, foto, photu, tasveer, tasvir, pic, picture, selfie]
+  send_voice: [voice, awaaz, awaz, audio, record, bolke, bol ke]
+  video_call: [video, vidio]
+
+slots:
+  # Words that end a name: "Priya ko", "Rahul se", "Priya ka phone"
+  connectors: [ko, se, ka, ke]
+  # Words never part of a contact name.
+  name_stop_words: [message, whatsapp, pe, par, call, phone, video, karo, kar, bhejo, bhej, ek, mera,
+                    meri, mere, apni, apne, apna, zara, jara, please, plz, saathi, hey, hello, sun, suno,
+                    abhi, jaldi, photo, voice, note, tasveer, awaaz, ye, yeh, wo, voh, ab, to, toh,
+                    mujhe, mai, main, maine, lagao, milao, baat, dobara]
+  # "Priya ko bolo KI <message>"
+  message_subordinators: [ki, ke]
+  # Words skipped between "ko" and the message when there is no "ki".
+  message_triggers: [bolo, bol, do, batao, bata, likho, likh, message, bhejo, bhej, kehna, keh,
+                     dena, de, karo, kar, whatsapp, pe, par, ek, sandesh, ye, yeh]
+  # Command phrases dropped from the END of a message.
+  message_tail_phrases: [bhej do, bhej dena, bata do, bata dena, bol do, bol dena, likh do, keh do,
+                         bhejo, batao, bolo, likho, bhejna, batana, bolna, de do]
+  # Removed from YouTube / Google queries.
+  media_command_words: [lagao, laga, chalao, chala, bajao, baja, sunao, dikhao, dikha, youtube, pe,
+                        par, google, search, karo, kar, do, dhundo, dhoondo, mujhe, zara, jara,
+                        please, chalaiye, lagaiye, sunaiye, dikhaiye, saathi, video, videos, batao,
+                        bata, bataiye, batayiye, batana]
+  # Removed from Maps queries.
+  maps_command_words: [rasta, raasta, batao, bata, dikhao, dikha, kitni, kitna, door, dur, hai, kahan,
+                       kaha, le, chalo, map, maps, mein, me, pe, par, kaise, jaun, jaaun, jau, jaye,
+                       jana, jaana, pahunchna, pahuchna, tak, direction, directions, ka, ki, ke,
+                       mujhe, saathi, google, karo, kar, do, please]
+  # Any of these means the elder wants directions, not just the place.
+  directions_words: [rasta, raasta, le chalo, kaise jaun, kaise jaaun, kaise jau, direction,
+                     directions, pahunchna, pahuchna, kaise jana, kaise pahunchu]
+
+# Removed when reading a contact's name from "Sharma ji ka number jodo 98...".
+contact_stop_words: [ka, ki, ke, ko, number, nambar, no, jodo, jod, jodna, save, karo, kar, do, lo, le,
+                     likh, likho, contact, naya, nayi, add, mobile, phone, hai, ye, yeh, mera, meri,
+                     mere, wala, wali, naam, saathi, please, zara, ek, aur, mujhe, main, mai, is, iss,
+                     isko, isse, us, usko, aap, aapka, apna, apni, karna, karni, karne, kardo, dena,
+                     de, chahiye, hain, se, sab, wale, the, a, an, my]
+
+# /api/contact/parse: the name is the words right before "<connector> <marker>"
+# ("Sharma ji KA NUMBER", "beti KA CONTACT") or right before "naam se" ("Priya naam se save karo").
+contact_name_connectors: [ka, ki, ke]
+contact_name_markers: [number, nambar, no, contact, mobile, phone]
+contact_name_max_words: 4
