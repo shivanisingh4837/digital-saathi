@@ -10,11 +10,16 @@ class LessonStepCopy {
     required this.instruction,
     required this.screenTarget,
     required this.semanticsLabel,
+    this.showMockup = true,
   });
   final int stepNumber;
   final String instruction;
   final ScreenTarget screenTarget;
   final String semanticsLabel;
+
+  /// false for lessons from the server: their steps are not about the Messages app,
+  /// so the Messages mock-up would mislead.
+  final bool showMockup;
 }
 
 class StringsHi {
@@ -108,6 +113,21 @@ class HiConfirm {
   final yesButton = 'Haan';
   final editButton = 'Badlo';
   final noButton = 'Nahi';
+  String linkQuestion(String kind, String query) => switch (kind) {
+        'youtube' => 'YouTube par "$query" chalaun?',
+        'maps' => '"$query" ka rasta kholun?',
+        _ => 'Google par "$query" dhundun?',
+      };
+  String linkLabel(String kind) => switch (kind) {
+        'youtube' => 'YouTube par chalega',
+        'maps' => 'Map mein khulega',
+        _ => 'Google par dhundenge',
+      };
+  String linkOpenedSpeech(String kind) => switch (kind) {
+        'youtube' => 'YouTube khul gaya. Jo video chalana hai, us par dabaiye.',
+        'maps' => 'Map khul gaya. Rasta dekhne ke liye neela button dabaiye.',
+        _ => 'Google khul gaya. Jo jawab chahiye, us par dabaiye.',
+      };
   final yesSemantics = 'Haan, aage badhein';
   final editSemantics = 'Badlo, phir se bolein';
   final noSemantics = 'Nahi, wapas Home jayein';
@@ -130,6 +150,9 @@ class HiLesson {
   final totalSteps = 5;
   String stepSemantics(int current, int total) => 'Step $current of $total';
   final nextButton = 'Aage';
+  final videoButton = 'Video dekhiye';
+  final videoOnlySpeech = 'Iska video hai. Video dekhiye button dabaiye.';
+  final phoneSettingWebNote = 'Ye apne phone ki Settings mein kijiye.';
   final repeatButton = 'Phir se batao';
   List<LessonStepCopy> get steps => const [
         LessonStepCopy(

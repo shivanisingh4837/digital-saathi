@@ -552,10 +552,28 @@ class ConfirmScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isMessage = c.confirmAction == ConfirmAction.message;
+    final isLink = c.confirmAction == ConfirmAction.link;
     final contact = c.confirmContact;
-    final question = isMessage
-        ? StringsHi.confirm.messageQuestion(contact?.name ?? '', c.confirmMessage)
-        : StringsHi.confirm.callQuestion(contact?.name ?? '');
+    final question = isLink
+        ? StringsHi.confirm.linkQuestion(c.confirmLinkKind, c.confirmQuery)
+        : isMessage
+            ? StringsHi.confirm.messageQuestion(contact?.name ?? '', c.confirmMessage)
+            : StringsHi.confirm.callQuestion(contact?.name ?? '');
+    final icon = isLink
+        ? switch (c.confirmLinkKind) {
+            'youtube' => Icons.play_circle_fill_rounded,
+            'maps' => Icons.map_rounded,
+            _ => Icons.search_rounded,
+          }
+        : isMessage
+            ? Icons.sms_rounded
+            : Icons.call_rounded;
+    final label = isLink
+        ? StringsHi.confirm.linkLabel(c.confirmLinkKind)
+        : isMessage
+            ? StringsHi.confirm.messageLabel
+            : StringsHi.confirm.callLabel;
+    final value = isLink ? c.confirmQuery : (isMessage ? c.confirmMessage : (contact?.name ?? ''));
     return ScreenBody(
       children: [
         SpeechCard(text: question, isActiveVoice: true),
@@ -572,18 +590,16 @@ class ConfirmScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: SaathiColors.white.op(0.2)),
                 ),
-                  child: Icon(isMessage ? Icons.sms_rounded : Icons.call_rounded,
-                      size: 28, color: SaathiColors.sky),
+                  child: Icon(icon, size: 28, color: SaathiColors.sky),
               ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(isMessage ? StringsHi.confirm.messageLabel : StringsHi.confirm.callLabel,
+                    Text(label,
                         style: st(15, weight: FontWeight.w600, color: SaathiColors.sky, height: 1.3)),
-                    Text(isMessage ? c.confirmMessage : (contact?.name ?? ''),
-                        style: st(21, weight: FontWeight.w700, height: 1.3)),
+                    Text(value, style: st(21, weight: FontWeight.w700, height: 1.3)),
                   ],
                 ),
               ),
@@ -734,11 +750,24 @@ class LessonStepScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 14),
+        if (c.lessonTitle != null) ...[
+          Text(c.lessonTitle!, textAlign: TextAlign.center,
+              style: st(19, weight: FontWeight.w700, color: SaathiColors.sky, height: 1.3)),
+          const SizedBox(height: 10),
+        ],
         SpeechCard(text: step.instruction, isActiveVoice: true),
         const Spacer(),
-        PhoneStepMockup(step: step),
+        if (step.showMockup) PhoneStepMockup(step: step),
         const Spacer(),
         const SizedBox(height: 14),
+        if (c.lessonHasVideo) ...[
+          SaathiButton(
+            label: StringsHi.lesson.videoButton,
+            icon: Icons.play_circle_fill_rounded,
+            onPressed: () => c.openLessonVideo(),
+          ),
+          _gap,
+        ],
         SaathiButton(
           label: StringsHi.lesson.nextButton,
           icon: Icons.arrow_forward_rounded,

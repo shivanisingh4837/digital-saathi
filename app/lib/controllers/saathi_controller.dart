@@ -31,7 +31,7 @@ enum SaathiState {
 }
 
 enum ConfirmAnswer { yes, edit, no }
-enum ConfirmAction { message, call }
+enum ConfirmAction { message, call, link }
 
 class SaathiController extends ChangeNotifier {
   SaathiController({VoiceService? voice, SaathiApi? api, ProfileStore? profileStore})
@@ -50,6 +50,13 @@ class SaathiController extends ChangeNotifier {
   ConfirmAction confirmAction = ConfirmAction.message;
   LocalContact? confirmContact;
   String confirmMessage = '';
+  /// ConfirmAction.link: what to open on "Haan" (youtube | search | maps).
+  Uri? confirmLink;
+  String confirmLinkKind = '';
+  /// Lesson from /api/ask (null = the built-in Messages lesson).
+  List<LessonStepCopy>? _apiLessonSteps;
+  String? lessonTitle;
+  String? lessonVideoUrl;
   String setupName = '';
   int setupAge = 0;
   String setupLanguage = 'hinglish';
@@ -71,7 +78,8 @@ class SaathiController extends ChangeNotifier {
   ListenHandle? _listen;
   bool _disposed = false;
 
-  List<LessonStepCopy> get lessonSteps => StringsHi.lesson.steps;
+  List<LessonStepCopy> get lessonSteps => _apiLessonSteps ?? StringsHi.lesson.steps;
+  bool get lessonHasVideo => lessonVideoUrl != null;
   List<LocalContact> get contacts => profile?.contacts ?? const [];
   String get language => profile?.language ?? setupLanguage;
   String get greeting => profile == null ? StringsHi.home.greeting : 'Namaste ${profile!.name} ji! Aaj main aapki kya madad karun?';
@@ -188,6 +196,10 @@ class SaathiController extends ChangeNotifier {
   void onConfirm(ConfirmAnswer answer) {
     switch (answer) {
       case ConfirmAnswer.yes:
+        if (confirmAction == ConfirmAction.link) {
+          unawaited(_openConfirmedLink());   // runs inside the tap, so the browser allows the new tab
+          return;
+        }
         final contact = confirmContact;
         if (contact == null) {
           state = SaathiState.error;
@@ -233,6 +245,33 @@ class SaathiController extends ChangeNotifier {
     _say(confirmAction == ConfirmAction.message
         ? StringsHi.teachCard.afterMessageSpeech
         : StringsHi.teachCard.afterCallSpeech);
+  }
+
+  Future<void> _openConfirmedLink() async {
+    final link = confirmLink;
+    if (link == null) {
+      home();
+      return;
+    }
+    final opened = await LinkLauncher.open(link);
+    if (_disposed) return;
+    if (!opened) {
+      state = SaathiState.error;
+      errorText = StringsHi.error.appUnavailable;
+      _notify();
+      _say(errorText);
+      return;
+    }
+    final speech = StringsHi.confirm.linkOpenedSpeech(confirmLinkKind);
+    home();
+    _say(speech);
+  }
+
+  /// "Video dekhiye" on a lesson from /api/ask (called from a tap).
+  Future<void> openLessonVideo() async {
+    final url = lessonVideoUrl;
+    if (url == null) return;
+    await LinkLauncher.open(Uri.parse(url));
   }
 
   void demoMessageSent(String message) {
@@ -281,6 +320,11 @@ class SaathiController extends ChangeNotifier {
     transcript = '';
     lessonStepIndex = 0;
     lessonReturnedFromApp = false;
+    _apiLessonSteps = null;
+    lessonTitle = null;
+    lessonVideoUrl = null;
+    confirmLink = null;
+    confirmLinkKind = '';
     splashLockedByDebug = false;
     errorText = StringsHi.error.speechText;
     _pendingCommand = '';
@@ -417,11 +461,26 @@ class SaathiController extends ChangeNotifier {
         _notify();
         _say(StringsHi.confirm.callQuestion(contact.name));
       case TeachLesson(:final lesson):
+        _apiLessonSteps = null;
+        lessonTitle = null;
+        lessonVideoUrl = null;
         state = SaathiState.lessonStep;
         lessonStepIndex = 0;
         lessonReturnedFromApp = false;
         _notify();
         _say(lesson == 'call' ? StringsHi.lesson.callIntro : lessonSteps.first.instruction);
+      case ApiLesson(:final kind, :final title, :final steps, :final videoUrl):
+        _startApiLesson(kind: kind, title: title, steps: steps, videoUrl: videoUrl);
+      case OpenLinkConfirm(:final kind, :final query, :final url):
+        confirmAction = ConfirmAction.link;
+        confirmContact = null;
+        confirmMessage = '';
+        confirmLink = url;
+        confirmLinkKind = kind;
+        confirmQuery = query;
+        state = SaathiState.confirm;
+        _notify();
+        _say(StringsHi.confirm.linkQuestion(kind, query));
       case MoneyBlocked():
         state = SaathiState.moneyBlocked;
         _notify();
@@ -439,6 +498,39 @@ class SaathiController extends ChangeNotifier {
         _notify();
         _say(errorText);
     }
+  }
+
+  void _startApiLesson({
+    required String kind,
+    required String title,
+    required List<String> steps,
+    required String? videoUrl,
+  }) {
+    final texts = [
+      ...steps,
+      // Web cannot open Android settings: remind where to do it.
+      if (kind == 'phone_setting' && kIsWeb) StringsHi.lesson.phoneSettingWebNote,
+      if (steps.isEmpty && videoUrl != null) StringsHi.lesson.videoOnlySpeech,
+    ];
+    // Never an empty lesson (e.g. phone setting with AI off on Android).
+    if (texts.isEmpty) texts.add(StringsHi.lesson.phoneSettingWebNote);
+    _apiLessonSteps = [
+      for (var i = 0; i < texts.length; i++)
+        LessonStepCopy(
+          stepNumber: i + 1,
+          instruction: texts[i],
+          screenTarget: ScreenTarget.icon,
+          semanticsLabel: texts[i],
+          showMockup: false,
+        ),
+    ];
+    lessonTitle = title;
+    lessonVideoUrl = videoUrl;
+    lessonStepIndex = 0;
+    lessonReturnedFromApp = false;
+    state = SaathiState.lessonStep;
+    _notify();
+    _say('$title. ${texts.first}');
   }
 
   void setDebugState(SaathiState target, {int? lessonStep, bool? returned}) {

@@ -16,3 +16,9 @@ app/*.iml
 # Local Python environments
 .venv/
 venv/
+
+# ---- secrets (never commit) ----
+.secrets/
+.env.*
+!.env.example
+*.bak
