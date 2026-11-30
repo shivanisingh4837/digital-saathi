@@ -1,0 +1,14 @@
+name: saathi_phone_demo
+description: Demo "Saathi Messages" and "Saathi Dialer" apps that Digital Saathi opens. Nothing is ever really sent or dialled.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

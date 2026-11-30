@@ -1,0 +1,9 @@
+analyzer:
+  errors:
+    # Flutter 3.47 marks material.dart deprecated in favor of a new package;
+    # this prototype intentionally stays on its existing Flutter dependency set.
+    deprecated_member_use: ignore
+  exclude:
+    - build/**
+    - web/**
+    - android/**
