@@ -6,26 +6,27 @@ teaches the last tap. It checks messages for scam signs, refuses money and OTP r
 alerts the family member who handles money.
 
 Built for the Scaler x Wispr Flow "India Runs on Voice" hackathon (theme: Everyday access for all).
-**Runs with zero API keys.**
 
 ## Run it
 
-### With Docker (what judges run)
+### Start the services and launch the app
 
 ```bash
-git clone <repo-url>
-cd digital-saathi
 docker compose up --build
 ```
 
-The first build downloads PyTorch (CPU) and the sentence-transformer intent model and bakes the
-model into the image (a few minutes). After that the container runs fully offline.
+Then, in a second terminal, run the Flutter app:
 
-- App: <http://localhost:8000> - API docs: <http://localhost:8000/docs>
-- Health: <http://localhost:8000/api/health> shows `"intent_mode": "embeddings"` when the model is loaded.
-- Faster build without the model (keyword rules only): `INTENT_BACKEND=keywords docker compose up --build`
+```bash
+cd app
+flutter analyze
+flutter test --exclude-tags live
+flutter run -d chrome --dart-define=API_KEY=$(cat ../.secrets/api_keys)
+```
 
-No `.env` file and no API keys are needed. `.env.example` lists every setting with a safe default.
+The Flutter web app opens in Chrome and uses the hosted API. Allow microphone access when
+prompted. Keep `.secrets/api_keys` local; do not commit it. Press `Ctrl+C` to stop the Flutter
+app and Docker Compose.
 
 ### Locally (development)
 
@@ -43,14 +44,8 @@ for test sentences with the real model. A Postman collection is in `docs/postman
 
 ## Flutter app (Round 2 UI)
 
-Voice-first app in `app/` (Hindi / Hinglish, hands-free). Against the hosted API:
-
-```bash
-cd app
-flutter pub get
-flutter run -d chrome --dart-define=API_KEY=$(cat ../.secrets/api_keys)
-```
-
+Voice-first app in `app/` (Hindi / Hinglish, hands-free). The Quick Start commands above launch
+the app against the hosted API.
 - `--dart-define=API_BASE_URL=...` points it at another backend (default: the Cloud Run URL).
 - `--dart-define=FAKE_API=true` runs with no backend; `SIMULATE_VOICE=true` types sample
   phrases instead of using the mic; `HANDS_FREE=false` turns off automatic listening.
@@ -61,7 +56,7 @@ flutter run -d chrome --dart-define=API_KEY=$(cat ../.secrets/api_keys)
 ## Repository layout
 
 ```
-app/        Flutter app (Android APK + web build)
+app/        Flutter web app
 backend/    Python FastAPI service (rules; LLM hooks for later)
 docs/       API contract
 scripts/    build_web.sh copies the Flutter build into backend/app/static
@@ -110,16 +105,13 @@ pytest -m model -v  # only the tests that use the real sentence-transformer
 The backend receives only text. Contacts, phone numbers and the elder's name stay on the phone.
 Nothing is stored on the server.
 
-## Deploy for judging (Google Cloud Run)
-
-The APK runs on the judges' phones, so the backend must be online at a public HTTPS URL.
+## Deploy (Google Cloud Run)
 
 ```bash
 gcloud auth login && gcloud config set project <PROJECT_ID>   # one time
 scripts/deploy_cloudrun.sh                                   # prints the live URL
 python backend/scripts/smoke_test.py https://<live-url>      # must say ALL PASSED
-scripts/build_web.sh --apk https://<live-url>                # web + APK that talk to it
-scripts/deploy_cloudrun.sh                                   # redeploy so /saathi.apk is served
+scripts/build_web.sh                                         # web app that talks to the hosted API
 python backend/scripts/smoke_test.py https://<live-url>
 ```
 
@@ -137,5 +129,3 @@ Keyword-rules mode (`backend/Dockerfile.render`, ~55 MB RAM) on Render's free pl
 3. Check: `python backend/scripts/smoke_test.py https://<name>.onrender.com --keywords`
 4. Keep it awake (free services sleep after 15 idle minutes): on <https://cron-job.org> (free) add a
    job that opens `https://<name>.onrender.com/api/health` every 10 minutes.
-5. APK: `scripts/build_web.sh --apk https://<name>.onrender.com`, commit `backend/app/static/`, push
-   (Render redeploys and serves `/saathi.apk`).
