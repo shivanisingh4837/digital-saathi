@@ -210,6 +210,12 @@ Run: `cd app && flutter run -d chrome --dart-define=API_KEY=$(cat ../.secrets/ap
 ---
 
 ## 7. Change log (newest first)
+- **2026-11-30 22:15 IST** — Branch `integration` = `flutter-api-integration` + `backend` merged.
+  Rule used: `backend/` = exactly the `backend` branch (real API; teammate stub + its old web
+  build in backend/app/static removed; real backend serves `static/web` + `saathi.apk`), `app/` =
+  exactly `flutter-api-integration` (backend's placeholder app/lib/models/contact.dart dropped),
+  root deploy/docker/docs/README from `backend` (+ Flutter section), `.gitignore` combined.
+  Deploys still go from the `../digital-saathi-backend` worktree until `integration` is merged.
 - **2026-11-30 22:00 IST** — "Ruko" everywhere Saathi listens: `isStopCommand` (whole answer is
   stop + filler words: ruko/bas/band karo/rehne do/wapas jao/रुको; "bas pahunch raha hoon" is not)
   -> `_stopByVoice` -> `home(quiet: true)`: says "ruk gaya", then only waits for "Saathi"/haan.

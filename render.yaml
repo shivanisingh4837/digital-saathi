@@ -1,0 +1,17 @@
+# Render Blueprint: Dashboard -> New -> Blueprint -> pick this repo. Free plan, no card.
+services:
+  - type: web
+    name: digital-saathi
+    runtime: docker
+    plan: free
+    region: singapore              # closest Render region to India
+    rootDir: backend
+    dockerfilePath: ./Dockerfile.render
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true               # every push to the branch redeploys
+    envVars:
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"
+      - key: INTENT_BACKEND
+        value: keywords

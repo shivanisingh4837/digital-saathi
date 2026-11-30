@@ -1,45 +1,19 @@
-money_words:
-  - paise
-  - paisa
-  - rupaye
-  - rupees
-  - rs
-  - amount
-  - upi
-  - paytm
-  - gpay
-  - google pay
-  - phonepe
-  - bank
-  - khata
-  - account
-  - balance
-  - card
-  - cvv
-  - ifsc
-  - net banking
-  - transfer
-  - payment
-money_actions:
-  - bhej
-  - bhejna
-  - bhejo
-  - send
-  - transfer
-  - pay
-  - payment
-  - karo
-  - kar do
-  - karna
-share_words:
-  - batao
-  - bata do
-  - bhejo
-  - share
-  - bol do
-  - de do
-otp_words:
-  - otp
-  - pin
-  - code
-  - password
+# Money / OTP safety words. A request is blocked only when the elder asks to PAY or SHARE,
+# not when money is just mentioned ("maine 500 rupaye de diye" is allowed).
+
+money_nouns: [paisa, paise, paiso, rupaye, rupay, rupee, rupees, rs, inr, upi, payment, amount, rakam,
+              lakh, hazaar, hazar]
+amount_words: [hazaar, hazar, lakh, sau, rupaye, paise]
+send_verbs: [bhejo, bhej do, bhejna hai, bhejne hai, de do, dedo, dena hai, transfer, transfer karo,
+             transfer kar do, pay, pay karo, pay kar do, upi karo, upi kar do, daal do, dal do,
+             jama karo, payment karo, payment kar do, bhar do]
+
+otp_words: [otp, pin, cvv, password, passcode, mpin, verification code, upi pin, code]
+share_verbs: [batao, bata do, bhejo, bhej do, share, share karo, bol do, bolo, likh do, de do,
+              forward, forward karo, send]
+
+bank_phrases: [account number, khata number, khata sankhya, ifsc, card number, debit card, credit card,
+               atm pin, net banking, netbanking, cvv number, bank details, bank detail]
+
+payment_apps: [gpay, google pay, phonepe, paytm, bhim, amazon pay, cred]
+app_verbs: [kholo, khol do, se bhejo, se pay, pay karo, chalao, use karo, se paise]

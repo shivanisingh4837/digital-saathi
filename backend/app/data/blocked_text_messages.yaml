@@ -1,0 +1,19 @@
+# /api/scam-check: `reason_text` sent when allowed = false, in the requested output_text_lang.
+# Edit wording here, not in code. Accepted output_text_lang values: data/languages.yaml.
+
+messages:
+  en:
+    threat: "This text could not be added because it contains a threat."
+    sexual: "This text could not be added because it contains sexual content."
+    hate: "This text could not be added because it contains hateful content."
+    abusive: "This text could not be added because it contains abusive language."
+  hi:
+    threat: "यह टेक्स्ट नहीं जोड़ा जा सका क्योंकि इसमें धमकी है।"
+    sexual: "यह टेक्स्ट नहीं जोड़ा जा सका क्योंकि इसमें अश्लील बातें हैं।"
+    hate: "यह टेक्स्ट नहीं जोड़ा जा सका क्योंकि इसमें नफ़रत फैलाने वाली बातें हैं।"
+    abusive: "यह टेक्स्ट नहीं जोड़ा जा सका क्योंकि इसमें गाली-गलौज है।"
+  hinglish:
+    threat: "Yeh text add nahi ho saka kyunki isme dhamki hai."
+    sexual: "Yeh text add nahi ho saka kyunki isme ashleel baatein hain."
+    hate: "Yeh text add nahi ho saka kyunki isme nafrat failane wali baatein hain."
+    abusive: "Yeh text add nahi ho saka kyunki isme gaali-galoch hai."

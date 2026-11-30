@@ -1,0 +1,7 @@
+# Intent model (INTENT_BACKEND=embeddings). Free and open source, runs locally on CPU.
+# Install PyTorch first (CPU only keeps it small):
+#   Linux/Docker:  pip install torch --index-url https://download.pytorch.org/whl/cpu
+#   macOS:         pip install torch
+# Or just run scripts/setup.sh, which does all of this.
+sentence-transformers>=3.0,<6
+numpy>=1.26

@@ -1,10 +1,28 @@
 services:
   saathi:
     build:
-      context: .
-      dockerfile: Dockerfile
+      context: ./backend
+      args:
+        INTENT_BACKEND: ${INTENT_BACKEND:-embeddings}
+        INTENT_MODEL: ${INTENT_MODEL:-sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2}
     ports:
-      - "8000:8000"
+      - "${PORT:-8000}:8000"
     environment:
-      PORT: ${PORT:-8000}
-      LLM_ENABLED: ${LLM_ENABLED:-false}
+      - INTENT_BACKEND=${INTENT_BACKEND:-embeddings}
+      - INTENT_MODEL=${INTENT_MODEL:-sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2}
+      - INTENT_THRESHOLD=${INTENT_THRESHOLD:-0.85}
+      - INTENT_RULE_MARGIN=${INTENT_RULE_MARGIN:-0.1}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - CORS_ORIGINS=${CORS_ORIGINS:-*}
+      - MAX_BODY_BYTES=${MAX_BODY_BYTES:-16384}
+      - RATE_LIMIT_PER_MINUTE=${RATE_LIMIT_PER_MINUTE:-60}
+      - LLM_ENABLED=${LLM_ENABLED:-false}
+      - LLM_PROVIDER=${LLM_PROVIDER:-none}
+      - LLM_API_KEY=${LLM_API_KEY:-}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 90s     # loading the model takes a few seconds on first start
+      retries: 3
+    restart: unless-stopped

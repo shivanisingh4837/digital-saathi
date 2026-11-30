@@ -1,0 +1,15 @@
+# Files NOT uploaded by `gcloud run deploy --source backend` (keeps the upload small and secret-free).
+.gcloudignore
+.git
+.gitignore
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+tests/
+.env
+.env.*
+*.log
+.idea/
+.DS_Store

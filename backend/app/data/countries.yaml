@@ -1,0 +1,61 @@
+# When no country is given and the number is not an Indian mobile, these countries are tried
+# in order and the first one where the number is valid is used (country_guessed = true).
+# Ordered by where Indian families' contacts usually are; edit freely.
+guess_order: [US, CA, GB, AE, SA, QA, KW, OM, BH, AU, NZ, SG, MY, NP, BD, LK, DE, FR, IT, NL,
+              IE, ZA, KE, HK, JP, TH]
+
+# Spoken country name -> ISO region code (used when a number is not Indian).
+names:
+  india: IN
+  bharat: IN
+  hindustan: IN
+  america: US
+  amrika: US
+  amerika: US
+  usa: US
+  us: US
+  dubai: AE
+  uae: AE
+  emirates: AE
+  abu dhabi: AE
+  saudi: SA
+  arab: SA
+  qatar: QA
+  kuwait: KW
+  oman: OM
+  bahrain: BH
+  england: GB
+  uk: GB
+  london: GB
+  britain: GB
+  canada: CA
+  kanada: CA
+  australia: AU
+  singapore: SG
+  nepal: NP
+  bangladesh: BD
+  sri lanka: LK
+  germany: DE
+  malaysia: MY
+  new zealand: NZ
+
+# Region code -> name Saathi says when reading a number back.
+display:
+  IN: India
+  US: America
+  AE: Dubai
+  SA: Saudi
+  QA: Qatar
+  KW: Kuwait
+  OM: Oman
+  BH: Bahrain
+  GB: England
+  CA: Canada
+  AU: Australia
+  SG: Singapore
+  NP: Nepal
+  BD: Bangladesh
+  LK: Sri Lanka
+  DE: Germany
+  MY: Malaysia
+  NZ: New Zealand

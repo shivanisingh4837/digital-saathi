@@ -1,0 +1,14 @@
+# Languages the app can ask for (output_text_lang), shared by /api/scam-check and /api/ask.
+# Accepted values (lowercase) -> language key used in the data files.
+accepted:
+  en: en
+  english: en
+  hi: hi
+  hindi: hi
+  hinglish: hinglish
+
+# How each language is described to the AI (Gemini) when it writes text.
+ai_names:
+  en: "simple English"
+  hi: "simple Hindi in Devanagari script"
+  hinglish: "simple Hinglish (Hindi written in Roman/English letters)"

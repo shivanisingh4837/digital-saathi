@@ -1,0 +1,57 @@
+# Each rule's user_message is reference wording for the app; the backend returns only the flag id.
+# Scam red flags. Sources: RBI "BE(A)WARE" booklet on fraud modus operandi, and the
+# I4C (Ministry of Home Affairs) cyber-safety Do's and Don'ts handbook.
+# Never add a rule that says a message is SAFE.
+
+rules:
+  - id: otp_ask
+    phrases: [otp, pin, cvv, password, mpin, upi pin, verification code]
+    user_message: "Bank kabhi OTP ya PIN nahi maangta."
+    source: "RBI BE(A)WARE"
+
+  - id: link
+    type: url
+    user_message: "Anjaan link pe kabhi mat dabaiye."
+    source: "RBI BE(A)WARE"
+
+  - id: urgency
+    phrases: [turant, abhi turant, aaj hi, jaldi karein, jaldi kare, band ho jayega, band ho jaega,
+              block ho jayega, 24 ghante, 24 hours, today, immediately, urgent, last chance, aakhri mauka,
+              kat jayega, cut ho jayega, disconnect]
+    user_message: "Jaldi karwana dhokebaazon ka tareeka hai."
+    source: "I4C"
+
+  - id: authority
+    phrases: [cbi, police, arrest, digital arrest, warrant, court, crime branch, customs, narcotics,
+              income tax, ed officer, trai, case darj, fir]
+    user_message: "Digital arrest jaisa kuch nahi hota. Police video call pe paise nahi maangti."
+    source: "I4C"
+
+  - id: kyc_block
+    phrases: [kyc, kyc update, kyc expired, account block, account blocked, account band, pan update,
+              aadhaar update, sim band, sim block]
+    user_message: "KYC ke liye bank khud jaiye, link se nahi."
+    source: "RBI BE(A)WARE"
+
+  - id: prize
+    phrases: [inaam, lottery, jeet gaye, jeeta, winner, prize, refund, cashback, gift, lucky draw,
+              free recharge, kbc]
+    user_message: "Muft inaam ke naam pe paise mat dijiye."
+    source: "RBI BE(A)WARE"
+
+  - id: qr_receive
+    phrases: [qr scan, qr code, scan karke paise, scan kar ke paise, scan karein]
+    user_message: "QR scan karne se paise jaate hain, aate nahi."
+    source: "RBI BE(A)WARE"
+
+  - id: investment_job
+    phrases: [double, guaranteed return, pakka munafa, ghar baithe, work from home, part time job,
+              daily income, trading, crypto, investment, task complete]
+    user_message: "Pakka munafa koi nahi deta."
+    source: "I4C"
+
+  - id: new_number_family
+    phrases: [mera naya number, naya number hai, papa main hoon, mummy main hoon, ye mera number,
+              new number]
+    user_message: "Purane number pe call karke pakka kijiye."
+    source: "I4C"
