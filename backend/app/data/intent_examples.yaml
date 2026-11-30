@@ -1,0 +1,209 @@
+# Example sentences for the sentence-transformer intent model.
+# Aim for ~20-25 per intent, in both Roman Hinglish and Devanagari. Add real phrases you hear.
+# Write {contact} wherever a person's name or relation would be: it is replaced by the
+# placeholder word (contact_placeholder in keywords/commands.yaml), exactly like the
+# contact in a real request, so names never influence the intent.
+
+message:
+  - "{contact} ko bolo ki main kal subah aaunga"
+  - "{contact} ko message bhejo ki khana kha liya"
+  - "{contact} ko batao ki main ghar pahunch gaya"
+  - "{contact} ko likho ki kal milte hain"
+  - "{contact} ko whatsapp pe bolo dawai le aana"
+  - "{contact} ko message karo"
+  - "{contact} ko keh do ki main theek hoon"
+  - "{contact} को बोलो कि मैं कल आऊंगा"
+  - "{contact} को मैसेज भेजो"
+  - "{contact} को बताओ कि खाना खा लिया"
+  - "{contact} ko bolo ki der ho jayegi"
+  - "{contact} ko bata do ki dawai khatam ho gayi"
+  - "{contact} ko keh do ki shaam ko phone kare"
+  - "{contact} ko message kar do ki main mandir ja raha hoon"
+  - "{contact} ko likh do ki paise mil gaye"
+  - "{contact} ko whatsapp karo ki doodh le aana"
+  - "{contact} ko bolo ki jaldi ghar aa jaye"
+  - "{contact} ko sandesh bhejo ki sab theek hai"
+  - "{contact} को बोलो कि मैं आ रहा हूं"
+call:
+  - "{contact} ko call karo"
+  - "{contact} ko phone lagao"
+  - "{contact} ko phone karo"
+  - "{contact} ko call lagao"
+  - "{contact} se baat karao"
+  - "{contact} ka phone milao"
+  - "{contact} को फोन लगाओ"
+  - "{contact} को कॉल करो"
+  - "{contact} ko phone karna hai"
+  - "{contact} se baat karni hai"
+  - "{contact} ko ghanti bajao"
+  - "{contact} ko dobara call karo"
+  - "{contact} ka number lagao"
+  - "{contact} se phone pe baat karao"
+  - "{contact} ko abhi phone milao"
+  - "{contact} से बात कराओ"
+video_call:
+  - "{contact} ko video call karo"
+  - "{contact} se video pe baat karao"
+  - "{contact} ko video call lagao"
+  - "{contact} ko video call milao"
+  - "{contact} को वीडियो कॉल करो"
+  - "{contact} ko video pe dekhna hai"
+  - "{contact} se video call pe baat karni hai"
+  - "{contact} ka video call lagao"
+  - "{contact} ko video call karna hai"
+  - "{contact} से वीडियो पे बात कराओ"
+send_photo:
+  - "{contact} ko photo bhejo"
+  - "{contact} ko tasveer bhej do"
+  - "{contact} ko ye photo bhejni hai"
+  - "{contact} को फोटो भेजो"
+  - "{contact} ko tasveer bhejo"
+  - "{contact} ko abhi wali photo bhej do"
+  - "{contact} ko photo dikhao"
+  - "{contact} ko ye tasveer bhejni hai"
+  - "{contact} को तस्वीर भेजो"
+send_voice:
+  - "{contact} ko voice note bhejo"
+  - "{contact} ko awaaz bhejo"
+  - "{contact} ko voice message bhej do"
+  - "{contact} को आवाज़ भेजो"
+  - "{contact} ko awaaz mein message bhejo"
+  - "{contact} ko voice note bhej do"
+  - "{contact} ko meri awaaz bhejo"
+  - "{contact} ko bolke message bhejo"
+  - "{contact} को वॉइस नोट भेजो"
+youtube:
+  - bhajan lagao
+  - Kishore Kumar ke gaane chalao
+  - Hanuman chalisa sunao
+  - purane gaane bajao
+  - YouTube pe khabar lagao
+  - aarti chalao
+  - भजन लगाओ
+  - पुराने गाने चलाओ
+  - "Mukesh ke gaane sunao"
+  - "Ramayan lagao"
+  - "Sai baba ki aarti chalao"
+  - "gaane bajao"
+  - "purani film lagao"
+  - "kirtan sunao"
+  - "Lata Mangeshkar ke gaane chalao"
+  - "हनुमान चालीसा सुनाओ"
+search:
+  - aaj ka mausam kya hai
+  - Google pe dhundo BP ke liye kya khana chahiye
+  - Delhi ka taapmaan kitna hai
+  - sone ka bhaav kya hai
+  - आज का मौसम कैसा है
+  - "kal ka mausam batao"
+  - "aaj barish hogi kya"
+  - "sone ka bhaav batao"
+  - "aaj ki khabar batao"
+  - "petrol ka daam kitna hai"
+  - "Google pe dhundo sugar mein kya khana chahiye"
+  - "PM kaun hai"
+  - "aaj kaun sa din hai"
+  - "Diwali kab hai"
+  - "आज का मौसम बताओ"
+  - "सोने का भाव बताओ"
+maps:
+  - Hanuman mandir ka rasta batao
+  - hospital kitni door hai
+  - mujhe bank le chalo
+  - station kaise jaun
+  - मंदिर का रास्ता बताओ
+  - "station ka rasta batao"
+  - "mandir kitni door hai"
+  - "mujhe hospital le chalo"
+  - "bank kahan hai"
+  - "chemist ki dukaan kahan hai"
+  - "Gurudwara kaise jaun"
+  - "market ka raasta dikhao"
+  - "post office kitna door hai"
+  - "घर का रास्ता बताओ"
+  - "अस्पताल कितनी दूर है"
+read_aloud:
+  - ye message padh ke sunao
+  - kya likha hai padho
+  - message sunao
+  - ये मैसेज पढ़कर सुनाओ
+  - "ye padh do"
+  - "isme kya likha hai sunao"
+  - "message padh ke batao"
+  - "ye chitthi padho"
+  - "zor se padho"
+  - "naya message sunao"
+  - "kya aaya hai padh ke sunao"
+  - "ये पढ़ के सुनाओ"
+scam_check:
+  - ye message sahi hai kya
+  - kya ye fraud hai
+  - ye asli hai ya nakli
+  - is message ko check karo
+  - क्या ये मैसेज सही है
+  - "ye message fraud toh nahi"
+  - "kya ye link sahi hai"
+  - "ye call wala sach bol raha tha kya"
+  - "lottery ka message aaya hai sahi hai kya"
+  - "ye bank wala message asli hai kya"
+  - "kya mujhe dhokha ho raha hai"
+  - "ये फ्रॉड तो नहीं है"
+add_contact:
+  - Sharma ji ka number jodo
+  - naya number save karo
+  - doctor ka number likh lo
+  - नया नंबर जोड़ो
+  - "naya number jodo"
+  - "Gupta ji ka number save karo"
+  - "doodhwale ka number likh lo"
+  - "ye number save kar lo"
+  - "plumber ka number jod do"
+  - "naya contact banao"
+  - "Ramesh ka number add karo"
+  - "नया नंबर सेव करो"
+  # Phone numbers in a sentence reach the model as the word "number" (see _mask_numbers).
+  - "mujhe ek number ka contact add karna hai"
+  - "number ka contact save karna hai"
+  - "ye number contact mein add karo"
+  - "mujhe contact add karna hai"
+  - "naya contact add karo"
+  - "ek contact jodna hai"
+  - "is number ko save kar do"
+  - "{contact} ka number save karna hai"
+  - "मुझे नया कॉन्टैक्ट जोड़ना है"
+how_to:
+  - WhatsApp pe photo kaise bhejte hain
+  - video call kaise karte hain
+  - YouTube kaise chalate hain
+  - mujhe message bhejna sikhao
+  - फोटो कैसे भेजते हैं
+  - "photo kaise bhejte hain"
+  - "mujhe video call sikhao"
+  - "YouTube chalana sikhao"
+  - "WhatsApp kaise chalate hain"
+  - "message kaise padhte hain"
+  - "number kaise save karte hain"
+  - "phone mein awaaz kaise badhate hain"
+  - "वीडियो कॉल कैसे करते हैं"
+# Not a command: everyday talk the app should NOT act on. If these win, the answer is
+# "unknown" and Flutter asks the elder to say it again. Keep them away from real
+# command words (bhejo, lagao, batao, sunao...).
+unknown:
+  - "dawai le li hai"
+  - "maine dawai kha li"
+  - "khana kha liya"
+  - "chai bahut acchi thi"
+  - "aaj neend nahi aayi"
+  - "main thak gaya hoon"
+  - "subah ki sair ho gayi"
+  - "bachche school chale gaye"
+  - "bijli chali gayi"
+  - "haan theek hai"
+  - "nahi rehne do"
+  - "achha ji shukriya"
+  - "kuch nahi bas aise hi"
+  - "abhi nahi baad mein"
+  - "pooja ka samay ho gaya"
+  - "नाश्ता हो गया"
+  - "ठीक है धन्यवाद"
+  - "अभी नहीं बाद में"

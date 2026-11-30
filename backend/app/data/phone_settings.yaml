@@ -1,0 +1,68 @@
+# Phone settings Saathi can help with (/api/ask kind = phone_setting, /api/understand intent =
+# phone_setting). Steps are written by the AI for the elder's phone; `panel` is the Android
+# screen the app opens first (Settings action string, used with an Android intent), so even
+# without AI the elder lands on the right switch. null = no screen (e.g. torch is in quick settings).
+
+settings:
+  wifi:
+    keywords: [wifi, wi-fi, wi fi, vaifai, waifai, vai fai, vaiphai, vaaifaai, vaai phaai]
+    panel: android.settings.panel.action.WIFI
+    actions: ["on", "off", "open"]
+    names: {en: "Wi-Fi", hi: "वाई-फ़ाई", hinglish: "Wi-Fi"}
+  bluetooth:
+    keywords: [bluetooth, blutooth, bluetut, bluetuth, blootooth]
+    panel: android.settings.BLUETOOTH_SETTINGS
+    actions: ["on", "off", "open"]
+    names: {en: "Bluetooth", hi: "ब्लूटूथ", hinglish: "Bluetooth"}
+  mobile_data:
+    keywords: [mobile data, data on, data off, data chalu, data band, net chalu, net band, internet chalu,
+               internet band, net on, net off, mobile internet]
+    panel: android.settings.panel.action.INTERNET_CONNECTIVITY
+    actions: ["on", "off", "open"]
+    names: {en: "Mobile data", hi: "मोबाइल डेटा", hinglish: "Mobile data"}
+  volume:
+    keywords: [volume, awaaz badha, awaaz badhao, awaaz badhani, awaaz badhaun, awaaz badhaye, awaaz kam, awaaz tez, awaaz dheere,
+               awaaz dheemi, ringtone ki awaaz, phone ki awaaz, speaker ki awaaz, sound badhao, sound kam]
+    panel: android.settings.panel.action.VOLUME
+    actions: [up, down, open]
+    names: {en: "Volume", hi: "आवाज़", hinglish: "Awaaz (volume)"}
+  brightness:
+    keywords: [brightness, roshni, screen ki roshni, screen ki light, screen light, ujala, chamak]
+    panel: android.settings.DISPLAY_SETTINGS
+    actions: [up, down, open]
+    names: {en: "Screen brightness", hi: "स्क्रीन की रोशनी", hinglish: "Screen ki roshni"}
+  torch:
+    keywords: [torch, tourch, flashlight, flash light, tarch]
+    panel: null
+    actions: ["on", "off", "open"]
+    names: {en: "Torch", hi: "टॉर्च", hinglish: "Torch"}
+  font_size:
+    keywords: [font, font size, akshar bade, akshar bada, likha bada, likhawat badi, text size, words bade,
+               shabd bade, letters bade]
+    panel: android.settings.DISPLAY_SETTINGS
+    actions: [up, down, open]
+    names: {en: "Text size", hi: "अक्षरों का आकार", hinglish: "Akshar ka size"}
+
+# Words that say what to do. Checked in this order; the first match wins.
+# Always QUOTE "on" and "off": plain on/off are read by YAML as true/false.
+action_words:
+  "off": [band, bandh, "off", bnd, disable, hatao, hata do, mat chalao]
+  "on": [chalu, chaalu, "on", shuru, start, enable, laga do, jala do, jalao, jala, jalate, jalana, jalaun,
+         chalate, chalana, chalaun, kholte]
+  down: [kam, ghatao, ghata do, ghataun, ghatate, dheere, dheema, dheemi, chhota, chhote, halka, down, low]
+  up: [badhao, badha, badhani, badhana, badhaun, badhau, badhaye, badhayein, badhate, tez, zyada, jyada,
+       bada, bade, badi, up, high, full]
+
+# Title of the lesson, per language and action. {name} = the setting's name above.
+titles:
+  en: {"on": "Turn {name} on", "off": "Turn {name} off", up: "Increase {name}", down: "Decrease {name}", open: "Open {name}"}
+  hi: {"on": "{name} चालू करें", "off": "{name} बंद करें", up: "{name} बढ़ाएँ", down: "{name} कम करें", open: "{name} खोलें"}
+  hinglish: {"on": "{name} chalu karna", "off": "{name} band karna", up: "{name} badhana", down: "{name} kam karna", open: "{name} kholna"}
+
+# How each action is described to the AI.
+ai_actions:
+  "on": "turn it ON"
+  "off": "turn it OFF"
+  up: "INCREASE it"
+  down: "DECREASE it"
+  open: "open this setting and turn it on or off / change it"

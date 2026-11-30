@@ -1,0 +1,8 @@
+# Core API (always installed). Works with INTENT_BACKEND=keywords and no model.
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30
+pydantic>=2.7,<3
+PyYAML>=6.0
+rapidfuzz>=3.9
+phonenumbers>=8.13
+indic-transliteration>=2.3

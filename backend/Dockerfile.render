@@ -1,0 +1,27 @@
+# Digital Saathi backend for Render's FREE plan (512 MB RAM).
+# Keyword rules only: no torch / sentence-transformer (they need ~1.5 GB RAM).
+# The full model image is backend/Dockerfile (Cloud Run, docker compose).
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    INTENT_BACKEND=keywords \
+    LLM_ENABLED=false \
+    LOG_LEVEL=INFO \
+    PORT=10000
+
+WORKDIR /srv
+COPY requirements.txt ./
+RUN pip install -r requirements.txt
+
+COPY app ./app
+
+RUN useradd --create-home saathi && chown -R saathi /srv
+USER saathi
+
+EXPOSE 10000
+# Render sets PORT. --proxy-headers + FORWARDED_ALLOW_IPS=* (render.yaml): the rate limit sees
+# each user's real IP, not Render's proxy.
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000} --proxy-headers"]

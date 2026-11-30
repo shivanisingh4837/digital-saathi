@@ -1,0 +1,38 @@
+# ---- secrets ----
+.env
+.secrets/
+*.jks
+*.keystore
+key.properties
+
+# ---- IDE ----
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# ---- Python ----
+backend/.venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# ---- Flutter / Android ----
+app/build/
+app/.dart_tool/
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/.packages
+app/android/.gradle/
+app/android/local.properties
+app/android/app/release/
+app/ios/Pods/
+
+# backend/app/static/ is committed on purpose (Flutter web build + APK for Docker).
+.venv/
+__pycache__/
+.pytest_cache/
+.env
+*.pyc

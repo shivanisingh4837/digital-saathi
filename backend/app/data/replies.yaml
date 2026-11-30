@@ -1,0 +1,30 @@
+# NOT USED BY THE BACKEND any more: responses carry codes only and the Flutter app owns
+# all wording. Kept as the reference Hindi lines for the app (copy into its strings).
+# Every line the backend asks the app to speak. Edit wording here, not in code.
+# {placeholders} are filled in by the service.
+
+unknown: "Maaf kijiye, samajh nahi aaya. Phir se boliye. Jaise: Priya ko message bhejo."
+ask_contact: "Kisko? Naam boliye."
+ask_message: "Kya message bhejna hai? Boliye."
+ask_query: "Kya chalana ya dhundna hai? Boliye."
+
+money_blocked: "Paise ke kaam mein main madad nahi karta. Aapke parivaar ko bata deta hoon."
+money_blocked_otp: "OTP ya PIN kabhi kisi ko mat bataiye. Main aapke parivaar ko bata deta hoon."
+money_blocked_bank: "Bank ki jaankari kisi ko mat dijiye. Main aapke parivaar ko bata deta hoon."
+
+scam_found: "Dhyan dijiye. Isme {count} khatre ke nishaan hain. {lines} Ispe kuch mat kijiye."
+scam_none: "Mujhe koi khatre ka nishaan nahi dikha. Phir bhi paise ya OTP kabhi mat dijiye."
+
+read_aloud_intro: "Message yeh hai:"
+read_aloud_with_flags: "Message yeh hai. Sunne ke baad dhyan dijiye, isme {count} khatre ke nishaan hain."
+content_blocked: "Is message mein galat bhasha hai, isliye main ise padhkar nahi sunaunga."
+content_threat: "Is message mein dhamki hai. Ghabraiye mat, is par kuch mat kijiye. Parivaar ko bata doon?"
+
+ask_number: "Number boliye, ek ek ank karke."
+ask_country: "Yeh number kis desh ka hai? Jaise India, America, Dubai."
+number_invalid: "Yeh number sahi nahi lag raha. Kripya phir se boliye."
+ask_contact_name: "Yeh number kis naam se save karun?"
+contact_readback: "{name} ka {country}number: {readback}. Sahi hai?"
+
+lesson_intro: "{title}. {count} aasaan kadam hain. Pehla: {first}"
+lesson_none: "Abhi main yeh nahi sikha sakta. Family se poochh lijiye."

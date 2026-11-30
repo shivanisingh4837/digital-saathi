@@ -1,0 +1,18 @@
+# Text that is NOT allowed (/api/scam-check returns allowed=false).
+# Starter lists only: extend them with words you see in real messages.
+# Rules for adding words:
+#  - Words of 5+ letters match with small typos; shorter words must match exactly.
+#  - Never add everyday words that are only sometimes rude or scary: "warna" (otherwise),
+#    "nahi to", "jail", "kutta" (dog), "dekh lena" all appear in normal family messages.
+#    Use a longer phrase instead ("maar dunga", not "maar").
+
+threat: [giraftar kar, girftar kar, case darj, fir darj, warrant nikla, maar dunga, maar denge,
+         jaan se maar, khatam kar dunga, uthwa lenge, digital arrest, arrest ho jaoge, arrest kar lenge,
+         police aa rahi, dekh lunga tujhe]
+
+sexual: [sex, sexy, porn, xxx, nude, nangi, nanga, chudai]
+
+hate: [inko maar daalo, sabko maar do, desh se bhagao, dange karo]
+
+abusive: [chutiya, madarchod, bhenchod, behenchod, bhosdi, gandu, randi, harami, kamina, kamine,
+          bastard, bitch, fuck, shit, idiot, stupid]
